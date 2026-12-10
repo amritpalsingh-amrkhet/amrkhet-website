@@ -60,6 +60,11 @@ header .sp{flex:1}
 .bot .m{background:#fff;border:1px solid var(--straw);border-bottom-left-radius:5px}
 .me .m{background:#d9f5c8;border-bottom-right-radius:5px}
 .me .m img{display:block;max-width:220px;border-radius:10px;margin-bottom:6px}
+.m .num{white-space:nowrap;font-weight:600}
+.row.bot .m a.call{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 18px;margin:4px 0 4px 4px;border-radius:999px;background:var(--crop);color:#fff;font-weight:600;font-size:16px;line-height:1;text-decoration:none;white-space:nowrap;vertical-align:middle;box-shadow:0 6px 14px -8px rgba(18,70,42,.8)}
+.row.bot .m a.call::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:var(--ph) center/contain no-repeat;mask:var(--ph) center/contain no-repeat;--ph:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.3 0 .7-.2 1z'/%3E%3C/svg%3E")}
+.row.bot .m a.call::after{content:attr(data-w)}
+.row.bot .m a.call:active{transform:scale(.97)}
 .meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11.5px;color:#8a8f86;margin-top:4px}
 .meta button{border:0;background:none;color:var(--leaf);font-size:12px;padding:0}
 .meta button:hover{text-decoration:underline}
@@ -286,7 +291,7 @@ async function info(kind) {
     const my = ++turn; if (sel && !sel.value) { box.innerHTML = ''; return; }
     box.innerHTML = '<p>' + esc(I.load) + '</p>'; let h;
     try { const r = await fetch(INFO_HOOK + '?kind=' + kind + (sel ? '&district=' + encodeURIComponent(sel.value) : '')); if (!r.ok) throw 0; h = infoHtml(kind, await r.json()); } catch (e) { h = '<p>' + esc(I.fail) + '</p>'; }
-    if (my === turn) box.innerHTML = h;
+    if (my === turn) box.innerHTML = calls(h);
   };
   if (sel) { sel.value = user.district || ''; if (sel.selectedIndex < 0) sel.value = ''; sel.onchange = load; }
   await load(); m.parentNode.scrollIntoView({ block: 'start' });
@@ -311,6 +316,23 @@ function renderWelcome(box) {
 }
 function welcome() { paintInfo(); wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
 
+/* Call buttons: every Indian phone number in an answer gets a button that opens the phone's dialler */
+const CALL = { pa: 'ਕਾਲ ਕਰੋ', hi: 'कॉल करें', en: 'Call' };
+const PHONE = /(^|[^\d₹+-])((?:\+?91[ \u00a0-]?|0)?[6-9]\d{4}[ \u00a0-]?\d{5}|(?:\+?91[ \u00a0-]?)?[6-9]\d{2}[ \u00a0-]\d{3}[ \u00a0-]\d{4}|1800[ \u00a0-]?\d{2,4}[ \u00a0-]?\d{3,4}|\(?0\d{2,4}\)?(?:[ \u00a0-]{0,3}\d){6,8}|155261|14447)(?!\d|%|-\d)/g;
+function telOf(n) {
+  const d = n.replace(/\D/g, '');
+  if (d === '155261' || d === '14447') return d;
+  if (d.startsWith('1800')) return d.length === 10 || d.length === 11 ? d : '';
+  if (/^[6-9]\d{4}[ \u00a0-]?\d{5}$/.test(n) && /00$/.test(d.slice(0, 5)) && /00$/.test(d)) return '';   // 60000-70000 is a range, not a phone
+  if (/^0[1-8]\d{9}$/.test(d)) return '+91' + d.slice(1);                 // landline: code + number is 11 digits
+  const m = d.replace(/^(?:91|0)(?=\d{10}$)/, '');
+  return /^[6-9]\d{9}$/.test(m) ? '+91' + m : '';
+}
+const calls = html => html.replace(/<a [^>]*>[\s\S]*?<\/a>|<[^>]+>|[^<]+/g, seg => seg[0] === '<' ? seg : seg.replace(PHONE, (all, pre, n) => {
+  const t = telOf(n); if (!t) return all;
+  const w = CALL[lang] || CALL.en;
+  return pre + '<span class="num">' + n + '</span> <a class="call" href="tel:' + t + '" data-w="' + w + '" aria-label="' + w + ' ' + n.replace(/[()]/g, '') + '"></a>';
+}));
 function bubble(who, html, withMeta) {
   const r = document.createElement('div'); r.className = 'row ' + who;
   if (who === 'bot') r.innerHTML = '<div class="av"><img src="' + MARK + '" alt=""></div>';
@@ -393,7 +415,7 @@ async function ask(text) {
     wr.remove();
     if (j.token && user) { user.token = j.token; ls.set('amrkhet_user', JSON.stringify(user)); }   // pass renewed: no second sign-up
     if (j.code === 'signup' || j.code === 'invite') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
-    else { bubble('bot', fmt(out), true); if (!j.code) chips(out); }
+    else { bubble('bot', calls(fmt(out)), true); if (!j.code) chips(out); }
   } catch (e) { wr.remove(); bubble('bot', esc(L.err), true); }
   clearInterval(tick); $('stt').textContent = L.online;
   busy = false; upd(); if (fine) t.focus();
