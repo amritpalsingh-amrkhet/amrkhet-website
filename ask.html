@@ -130,7 +130,7 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
     <textarea id="t" rows="1" autocomplete="off" aria-label="Question"></textarea>
     <button class="ib send" id="send" aria-label="Send">➤</button>
   </form>
-  <div class="hint"><span class="kb" id="kb"></span> <span id="disc"></span></div>
+  <div class="hint"><span class="kb" id="kb"></span> <span id="disc"></span> <button type="button" class="notyou" id="delme" hidden></button></div>
 </div></div>
 
 <script>
@@ -237,7 +237,11 @@ function renderPaused(box) {
   box.innerHTML = '<h1>' + esc(L.t) + '</h1><p>' + esc(L.p) + '</p><p>' + esc(L.u) + '</p><p><a href="./" style="font-weight:600">' + esc(L.back) + '</a></p>';
 }
 
+const DEL = { pa: ['ਮੇਰਾ ਡਾਟਾ ਮਿਟਾਓ', 'ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ ਆਪਣਾ AmrKhet ਡਾਟਾ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?'], hi: ['मेरा डेटा मिटाएँ', 'क्या आप सच में अपना AmrKhet डेटा मिटाना चाहते हैं?'], en: ['Delete my data', 'Do you really want to delete your AmrKhet data?'] };
+function paintDel() { const b = $('delme'); b.textContent = DEL[lang][0]; b.hidden = !user || PAUSED; }
+$('delme').onclick = () => { if (!busy && user && confirm(DEL[lang][1])) { clearPhoto(); ask('DELETE MY DATA'); } };
 function paintUI() {
+  paintDel();
   const L = U();
   document.documentElement.lang = lang; document.querySelectorAll('#rlsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === lang));
   t.placeholder = L.ph; $('kb').textContent = L.kb; $('disc').textContent = L.disc; $('stt').textContent = L.online; $('newl').textContent = L.newc;
@@ -254,7 +258,7 @@ function renderWelcome(box) {
   box.querySelectorAll('.q').forEach(b => b.onclick = () => ask(b.dataset.q));
   const ny = box.querySelector('#notyou'); if (ny) ny.onclick = () => { renderSignup(box); const u = user || {}; $('su-name').value = u.name || ''; $('su-village').value = u.village || ''; $('su-district').value = u.district || ''; };
 }
-function welcome() { wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
+function welcome() { paintDel(); wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
 
 function bubble(who, html, withMeta) {
   const r = document.createElement('div'); r.className = 'row ' + who;
@@ -338,7 +342,7 @@ async function ask(text) {
     wr.remove();
     if (j.token && user) { user.token = j.token; ls.set('amrkhet_user', JSON.stringify(user)); }   // pass renewed: no second sign-up
     if (j.code === 'signup') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
-    else { bubble('bot', fmt(out), true); if (!j.code) chips(out); }
+    else { bubble('bot', fmt(out), true); if (!j.code) chips(out); if (j.code === 'deleted') { user = null; ls.set('amrkhet_user', ''); sid = newId(); ls.set('amrkhet_guest', sid); paintDel(); } }
   } catch (e) { wr.remove(); bubble('bot', esc(L.err), true); }
   clearInterval(tick); $('stt').textContent = L.online;
   busy = false; upd(); if (fine) t.focus();
