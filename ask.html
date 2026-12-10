@@ -68,11 +68,18 @@ header .sp{flex:1}
 .meta{display:flex;gap:10px;align-items:center;justify-content:flex-end;font-size:11.5px;color:#8a8f86;margin-top:4px}
 .meta button{border:0;background:none;color:var(--leaf);font-size:12px;padding:0}
 .meta button:hover{text-decoration:underline}
-.typing{display:flex;align-items:center;gap:10px;color:var(--soil);font-size:14px}
-.dots{display:inline-flex;gap:4px}
-.dots i{width:7px;height:7px;border-radius:50%;background:var(--leaf);animation:dot 1.1s infinite}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
-@keyframes dot{0%,60%,100%{opacity:.35;transform:none}30%{opacity:1;transform:translateY(-4px)} }
+.typing{display:flex;align-items:center;gap:10px;min-height:46px;white-space:normal;color:var(--soil);font-size:15px}
+/* seedling shown while the answer is on its way: drawn with CSS only, fully grown and still when motion is reduced */
+.seed{position:relative;flex:none;width:36px;height:40px}
+.seed i{position:absolute;background:var(--leaf)}
+.seed .s0{left:17px;bottom:6px;width:3px;height:22px;border-radius:2px;transform-origin:50% 100%;animation:sprout 2.5s ease-out infinite}
+.seed .s1{left:4px;bottom:22px;width:14px;height:11px;border-radius:0 100% 0 100%;transform-origin:100% 100%;animation:leaf1 2.5s ease-out infinite}
+.seed .s2{left:19px;bottom:27px;width:15px;height:12px;border-radius:100% 0 100% 0;transform-origin:0 100%;background:#5aa873;animation:leaf2 2.5s ease-out infinite}
+.seed::after{content:"";position:absolute;left:5px;right:5px;bottom:0;height:8px;background:#8a6a43;border-radius:50% 50% 3px 3px/90% 90% 3px 3px}
+@keyframes sprout{0%{transform:scaleY(0);opacity:1}35%,88%{transform:none;opacity:1}100%{transform:none;opacity:0} }
+@keyframes leaf1{0%,22%{transform:scale(0);opacity:1}48%,88%{transform:none;opacity:1}100%{transform:none;opacity:0} }
+@keyframes leaf2{0%,32%{transform:scale(0);opacity:1}60%,88%{transform:none;opacity:1}100%{transform:none;opacity:0} }
+.typing .st{animation:pop .3s ease-out}
 .note{align-self:center;background:var(--ylw);color:#5a4b10;font-size:13px;padding:5px 12px;border-radius:999px}
 .qr{display:flex;flex-wrap:wrap;gap:6px;margin-left:40px}
 .qr button{border:1.5px solid var(--crop);background:#fff;color:var(--crop);border-radius:999px;padding:7px 12px;font-size:14px;font-weight:600;min-height:38px;transition:background .2s}
@@ -99,7 +106,7 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
 .hint .kb{display:none}
 @media (pointer:fine){.hint .kb{display:inline} }
 @media (max-width:520px){header{gap:8px;padding:8px 10px}header .logo{height:38px}#stt{display:none}.newc span{display:none}.newc{padding:6px 10px}.rlsw button{min-width:32px;padding:5px 8px} }
-@media (prefers-reduced-motion:reduce){.m,.q,.dots i{animation:none;transition:none} }
+@media (prefers-reduced-motion:reduce){.m,.q,.typing .st{animation:none;transition:none}.seed i{animation:none!important} }
 .rlab{display:none}
 .info{display:flex;gap:6px;justify-content:center;padding:0 0 8px;flex-wrap:wrap}.info[hidden]{display:none}
 .info button{flex:1 1 auto;border:1.5px solid var(--straw);background:var(--paper);color:var(--crop);border-radius:999px;padding:7px 10px;font-size:13.5px;font-weight:600;min-height:38px;white-space:nowrap}
@@ -218,9 +225,9 @@ function renderSignup(box) {
   };
 }
 const UI = {
-  pa: { hi: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! 🙏', sub: 'ਮੈਂ ਤੁਹਾਡਾ ਖੇਤੀ ਸਹਾਇਕ ਹਾਂ। ਫ਼ਸਲ ਦੀ ਫ਼ੋਟੋ ਭੇਜੋ ਜਾਂ ਕੋਈ ਵੀ ਖੇਤੀ ਸਵਾਲ ਪੁੱਛੋ। ਜਵਾਬ ਆਉਣ ਵਿੱਚ ਲਗਭਗ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।', caps: ['📸 ਫ਼ੋਟੋ ਤੋਂ ਬਿਮਾਰੀ ਦੀ ਪਛਾਣ', '💊 PAU ਦਵਾਈ ਤੇ ਖ਼ੁਰਾਕ', '🧮 ਏਕੜਾਂ ਦਾ ਹਿਸਾਬ', '🚜 ਮਸ਼ੀਨਰੀ', '📞 ਨੇੜਲੇ ਮਾਹਿਰ'], try: 'ਇਹ ਸਵਾਲ ਪੁੱਛ ਕੇ ਦੇਖੋ:', ph: 'ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…', kb: 'Enter = ਭੇਜੋ · Shift+Enter = ਨਵੀਂ ਲਾਈਨ ·', disc: 'ਸੁਤੰਤਰ ਸੇਵਾ, PAU ਨਾਲ ਜੁੜੀ ਨਹੀਂ। ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਲੇਬਲ ਪੜ੍ਹੋ।', online: 'ਆਨਲਾਈਨ', newc: 'ਨਵੀਂ ਚੈਟ', copy: 'ਕਾਪੀ', copied: 'ਕਾਪੀ ਹੋ ਗਿਆ ✓', photoReady: 'ਫ਼ੋਟੋ ਤਿਆਰ ਹੈ। ਨਾਲ ਕੁਝ ਲਿਖਣਾ ਹੋਵੇ ਤਾਂ ਲਿਖੋ, ਫਿਰ ➤ ਦਬਾਓ।', photoBad: 'ਫ਼ੋਟੋ ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਹੋਰ ਚੁਣੋ।', err: 'ਮਾਫ਼ ਕਰਨਾ, ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ। ਦੁਬਾਰਾ ਭੇਜੋ।', steps: ['ਸਵਾਲ ਸਮਝ ਰਿਹਾ ਹਾਂ…', 'ਕਿਤਾਬਾਂ ਵਿੱਚ ਲੱਭ ਰਿਹਾ ਹਾਂ…', 'ਹਿਸਾਬ ਲਾ ਰਿਹਾ ਹਾਂ…', 'ਜਵਾਬ ਤਿਆਰ ਕਰ ਰਿਹਾ ਹਾਂ…'], typing: 'ਲਿਖ ਰਿਹਾ ਹੈ…', switched: 'ਹੁਣ ਜਵਾਬ ਪੰਜਾਬੀ ਵਿੱਚ ਆਉਣਗੇ', src: 'ਸਰੋਤ: PAU ਰਬੀ 2026-27, PAU ਸਬਜ਼ੀਆਂ 2025, PAU ਨਿੰਬੂ ਜਾਤੀ' },
-  hi: { hi: 'सत श्री अकाल जी! 🙏', sub: 'मैं आपका खेती सहायक हूँ। फ़सल की फ़ोटो भेजें या कोई भी खेती का सवाल पूछें। जवाब आने में लगभग 30 सेकंड लगते हैं।', caps: ['📸 फ़ोटो से बीमारी की पहचान', '💊 PAU दवा और खुराक', '🧮 एकड़ का हिसाब', '🚜 मशीनरी', '📞 नज़दीकी विशेषज्ञ'], try: 'ये सवाल पूछकर देखें:', ph: 'अपना सवाल लिखें…', kb: 'Enter = भेजें · Shift+Enter = नई लाइन ·', disc: 'स्वतंत्र सेवा, PAU से जुड़ी नहीं। छिड़काव से पहले लेबल पढ़ें।', online: 'ऑनलाइन', newc: 'नई चैट', copy: 'कॉपी', copied: 'कॉपी हो गया ✓', photoReady: 'फ़ोटो तैयार है। साथ में कुछ लिखना हो तो लिखें, फिर ➤ दबाएँ।', photoBad: 'फ़ोटो नहीं खुली, दूसरी चुनें।', err: 'माफ़ कीजिए, कुछ गड़बड़ हो गई। दोबारा भेजें।', steps: ['सवाल समझ रहा हूँ…', 'किताबों में ढूँढ रहा हूँ…', 'हिसाब लगा रहा हूँ…', 'जवाब तैयार कर रहा हूँ…'], typing: 'लिख रहा है…', switched: 'अब जवाब हिंदी में आएँगे', src: 'स्रोत: PAU रबी 2026-27, PAU सब्ज़ियाँ 2025, PAU नींबू वर्ग' },
-  en: { hi: 'Sat Sri Akal ji! 🙏', sub: 'I am your farm assistant. Send a photo of your crop or ask any farming question. Answers take about 30 seconds.', caps: ['📸 Disease from a photo', '💊 PAU spray and dose', '🧮 Quantities for your acres', '🚜 Machinery', '📞 Nearby experts'], try: 'Try asking:', ph: 'Type your question…', kb: 'Enter = send · Shift+Enter = new line ·', disc: 'Independent service, not affiliated with PAU. Read the label before spraying.', online: 'Online', newc: 'New chat', copy: 'Copy', copied: 'Copied ✓', photoReady: 'Photo ready. Add a note if you like, then tap ➤.', photoBad: 'Could not open that photo, choose another.', err: 'Sorry, something went wrong. Please send again.', steps: ['Understanding your question…', 'Searching the books…', 'Working out the numbers…', 'Writing the answer…'], typing: 'typing…', switched: 'Replies will now be in English', src: 'Sources: PAU Rabi 2026-27, PAU Vegetables 2025, PAU Citrus' }
+  pa: { hi: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! 🙏', sub: 'ਮੈਂ ਤੁਹਾਡਾ ਖੇਤੀ ਸਹਾਇਕ ਹਾਂ। ਫ਼ਸਲ ਦੀ ਫ਼ੋਟੋ ਭੇਜੋ ਜਾਂ ਕੋਈ ਵੀ ਖੇਤੀ ਸਵਾਲ ਪੁੱਛੋ। ਜਵਾਬ ਆਉਣ ਵਿੱਚ ਲਗਭਗ 30 ਸਕਿੰਟ ਲੱਗਦੇ ਹਨ।', caps: ['📸 ਫ਼ੋਟੋ ਤੋਂ ਬਿਮਾਰੀ ਦੀ ਪਛਾਣ', '💊 PAU ਦਵਾਈ ਤੇ ਖ਼ੁਰਾਕ', '🧮 ਏਕੜਾਂ ਦਾ ਹਿਸਾਬ', '🚜 ਮਸ਼ੀਨਰੀ', '📞 ਨੇੜਲੇ ਮਾਹਿਰ'], try: 'ਇਹ ਸਵਾਲ ਪੁੱਛ ਕੇ ਦੇਖੋ:', ph: 'ਆਪਣਾ ਸਵਾਲ ਲਿਖੋ…', kb: 'Enter = ਭੇਜੋ · Shift+Enter = ਨਵੀਂ ਲਾਈਨ ·', disc: 'ਸੁਤੰਤਰ ਸੇਵਾ, PAU ਨਾਲ ਜੁੜੀ ਨਹੀਂ। ਛਿੜਕਾਅ ਤੋਂ ਪਹਿਲਾਂ ਲੇਬਲ ਪੜ੍ਹੋ।', online: 'ਆਨਲਾਈਨ', newc: 'ਨਵੀਂ ਚੈਟ', copy: 'ਕਾਪੀ', copied: 'ਕਾਪੀ ਹੋ ਗਿਆ ✓', photoReady: 'ਫ਼ੋਟੋ ਤਿਆਰ ਹੈ। ਨਾਲ ਕੁਝ ਲਿਖਣਾ ਹੋਵੇ ਤਾਂ ਲਿਖੋ, ਫਿਰ ➤ ਦਬਾਓ।', photoBad: 'ਫ਼ੋਟੋ ਨਹੀਂ ਖੁੱਲ੍ਹੀ, ਹੋਰ ਚੁਣੋ।', err: 'ਮਾਫ਼ ਕਰਨਾ, ਕੁਝ ਗੜਬੜ ਹੋ ਗਈ। ਦੁਬਾਰਾ ਭੇਜੋ।', typing: 'ਲਿਖ ਰਿਹਾ ਹੈ…', switched: 'ਹੁਣ ਜਵਾਬ ਪੰਜਾਬੀ ਵਿੱਚ ਆਉਣਗੇ', src: 'ਸਰੋਤ: PAU ਰਬੀ 2026-27, PAU ਸਬਜ਼ੀਆਂ 2025, PAU ਨਿੰਬੂ ਜਾਤੀ' },
+  hi: { hi: 'सत श्री अकाल जी! 🙏', sub: 'मैं आपका खेती सहायक हूँ। फ़सल की फ़ोटो भेजें या कोई भी खेती का सवाल पूछें। जवाब आने में लगभग 30 सेकंड लगते हैं।', caps: ['📸 फ़ोटो से बीमारी की पहचान', '💊 PAU दवा और खुराक', '🧮 एकड़ का हिसाब', '🚜 मशीनरी', '📞 नज़दीकी विशेषज्ञ'], try: 'ये सवाल पूछकर देखें:', ph: 'अपना सवाल लिखें…', kb: 'Enter = भेजें · Shift+Enter = नई लाइन ·', disc: 'स्वतंत्र सेवा, PAU से जुड़ी नहीं। छिड़काव से पहले लेबल पढ़ें।', online: 'ऑनलाइन', newc: 'नई चैट', copy: 'कॉपी', copied: 'कॉपी हो गया ✓', photoReady: 'फ़ोटो तैयार है। साथ में कुछ लिखना हो तो लिखें, फिर ➤ दबाएँ।', photoBad: 'फ़ोटो नहीं खुली, दूसरी चुनें।', err: 'माफ़ कीजिए, कुछ गड़बड़ हो गई। दोबारा भेजें।', typing: 'लिख रहा है…', switched: 'अब जवाब हिंदी में आएँगे', src: 'स्रोत: PAU रबी 2026-27, PAU सब्ज़ियाँ 2025, PAU नींबू वर्ग' },
+  en: { hi: 'Sat Sri Akal ji! 🙏', sub: 'I am your farm assistant. Send a photo of your crop or ask any farming question. Answers take about 30 seconds.', caps: ['📸 Disease from a photo', '💊 PAU spray and dose', '🧮 Quantities for your acres', '🚜 Machinery', '📞 Nearby experts'], try: 'Try asking:', ph: 'Type your question…', kb: 'Enter = send · Shift+Enter = new line ·', disc: 'Independent service, not affiliated with PAU. Read the label before spraying.', online: 'Online', newc: 'New chat', copy: 'Copy', copied: 'Copied ✓', photoReady: 'Photo ready. Add a note if you like, then tap ➤.', photoBad: 'Could not open that photo, choose another.', err: 'Sorry, something went wrong. Please send again.', typing: 'typing…', switched: 'Replies will now be in English', src: 'Sources: PAU Rabi 2026-27, PAU Vegetables 2025, PAU Citrus' }
 };
 const TABS = [
   { id: 'rabi', t: { pa: '🌾 ਹਾੜੀ ਫ਼ਸਲਾਂ', hi: '🌾 रबी फ़सलें', en: '🌾 Rabi crops' }, book: 'PAU Rabi 2026-27', q: [
@@ -495,6 +502,25 @@ const fine = matchMedia('(pointer:fine)').matches;
 t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && fine && !e.isComposing) { e.preventDefault(); $('f').requestSubmit(); } });
 $('f').onsubmit = ev => { ev.preventDefault(); ask(t.value); };
 
+/* While the farmer waits: three lines, 2.5 seconds each, then one more after 10 seconds. */
+const LOAD = {
+  pa: { photo: ['ਤੁਹਾਡੀ ਫ਼ੋਟੋ ਦੇਖ ਰਹੇ ਹਾਂ', 'ਲੱਛਣ ਮਿਲਾ ਰਹੇ ਹਾਂ', 'ਸਿਫ਼ਾਰਸ਼ ਤਿਆਰ ਕਰ ਰਹੇ ਹਾਂ'], text: ['ਤੁਹਾਡਾ ਸਵਾਲ ਸਮਝ ਰਹੇ ਹਾਂ', 'ਖੇਤੀ ਸਿਫ਼ਾਰਸ਼ਾਂ ਦੇਖ ਰਹੇ ਹਾਂ', 'ਤੁਹਾਡਾ ਜਵਾਬ ਤਿਆਰ ਕਰ ਰਹੇ ਹਾਂ'], slow: 'ਥੋੜ੍ਹਾ ਹੋਰ ਸਮਾਂ… ਧਿਆਨ ਨਾਲ ਜਾਂਚ ਰਹੇ ਹਾਂ' },
+  hi: { photo: ['आपकी फ़ोटो देख रहे हैं', 'लक्षण मिला रहे हैं', 'सिफ़ारिश तैयार कर रहे हैं'], text: ['आपका सवाल समझ रहे हैं', 'खेती की सिफ़ारिशें देख रहे हैं', 'आपका जवाब तैयार कर रहे हैं'], slow: 'थोड़ा और समय… ध्यान से जाँच रहे हैं' },
+  en: { photo: ['Looking at your photo', 'Matching the symptoms', 'Preparing the recommendation'], text: ['Understanding your question', 'Checking farm recommendations', 'Preparing your answer'], slow: 'A little more time… checking carefully' }
+};
+let loading = null;
+function showLoading(isPhoto) {   // returns the function that takes it away again
+  const r = bubble('bot', '<span class="typing"><span class="seed" aria-hidden="true"><i class="s0"></i><i class="s1"></i><i class="s2"></i></span><span class="st"></span></span>', false);
+  const st = r.querySelector('.st'), t0 = Date.now();
+  loading = () => {
+    const L = LOAD[lang] || LOAD.pa, ms = Date.now() - t0, line = ms >= 10000 ? L.slow : L[isPhoto ? 'photo' : 'text'][Math.min(2, Math.floor(ms / 2500))];
+    if (st.textContent === line) return;
+    st.textContent = line; st.style.animation = 'none'; void st.offsetWidth; st.style.animation = '';
+  };
+  loading(); const tick = setInterval(() => loading && loading(), 100);
+  return () => { clearInterval(tick); loading = null; r.remove(); };
+}
+
 async function ask(text) {
   if (PAUSED) return;
   if (!user) { if (!$('su')) welcome(); const e = $('su-err'); if (e) e.textContent = S().first; const n = $('su-name'); if (n) n.focus(); return; }
@@ -504,19 +530,17 @@ async function ask(text) {
   const w = $('welcome'); if (w) w.remove();
   bubble('me', (photo ? '<img src="' + photo.preview + '" alt="">' : '') + esc(text), true);
   const fd = new FormData();
+  const isPhoto = !!photo;
   fd.append('token', user.token); fd.append('sessionId', sid); fd.append('metadata', JSON.stringify({ lang, name: user ? user.name : '', district: user ? user.district : '', village: user ? user.village : '' })); fd.append('chatInput', text);
   if (photo) fd.append('files', new File([photo.blob], 'crop.jpg', { type: 'image/jpeg' }));
   t.value = ''; grow(); clearPhoto();
-  const L = U();
-  const wr = bubble('bot', '<span class="typing"><span class="dots"><i></i><i></i><i></i></span><span class="st"></span></span>', false);
-  const stEl = wr.querySelector('.st'); let k = 0; stEl.textContent = L.steps[0];
-  const tick = setInterval(() => { k = Math.min(k + 1, L.steps.length - 1); stEl.textContent = L.steps[k]; }, 5000);
+  const L = U(), done = showLoading(isPhoto);
   $('stt').textContent = L.typing;
   try {
     const r = await fetch(CHAT_HOOK, { method: 'POST', body: fd });
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), out = j.output || j.text || '';
-    wr.remove();
+    done();
     if (j.token && user) { user.token = j.token; ls.set('amrkhet_user', JSON.stringify(user)); }   // pass renewed: no second sign-up
     if (j.code === 'signup' || j.code === 'invite') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
     else {
@@ -524,14 +548,14 @@ async function ask(text) {
       if (!j.code && okCard(j.card)) try { showCard(j.card, out); card = true; } catch (e) { const x = wrap.querySelector('.row.hasc:last-child'); if (x) x.remove(); }
       if (!card) { bubble('bot', calls(fmt(out)), true); if (!j.code) chips(out); }
     }
-  } catch (e) { wr.remove(); bubble('bot', esc(L.err), true); }
-  clearInterval(tick); $('stt').textContent = L.online;
+  } catch (e) { done(); bubble('bot', esc(L.err), true); }
+  $('stt').textContent = U().online;
   busy = false; upd(); if (fine) t.focus();
 }
 
 document.querySelectorAll('#rlsw button').forEach(b => b.onclick = () => {
   const v = b.dataset.v; if (!okL(v) || v === lang) return;
-  hush(); lang = v; ls.set('amrkhet_reply_lang', v); paintUI();
+  hush(); lang = v; ls.set('amrkhet_reply_lang', v); paintUI(); if (loading) loading();
   const nm = (LANGS.find(x => x[0] === v) || [, v])[1];
   if (!$('welcome')) note((UI[v] && UI[v].switched) || ('Replies will now be in ' + nm));
 });
