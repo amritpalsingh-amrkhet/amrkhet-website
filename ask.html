@@ -224,11 +224,25 @@ const now = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '
 const scroll = () => { log.scrollTop = log.scrollHeight; };
 let tab = 'rabi', photo = null, busy = false;
 
+// --- PAUSE NOTICE (10 Dec 2026) – the chat workflow is switched off in n8n. Set PAUSED = false when it is back on. ---
+const PAUSED = true;
+const PAUSE = {
+  pa: { st: 'ਰੁਕਿਆ ਹੋਇਆ', t: 'ਖੇਤੀ ਸਹਾਇਕ ਕੁਝ ਸਮੇਂ ਲਈ ਬੰਦ ਹੈ 🙏', p: 'ਅਸੀਂ ਇਸਨੂੰ ਹੋਰ ਸੁਰੱਖਿਅਤ ਅਤੇ ਬਿਹਤਰ ਬਣਾ ਰਹੇ ਹਾਂ। ਇਹ ਜਲਦੀ ਵਾਪਸ ਆਵੇਗਾ।', u: 'ਜ਼ਰੂਰੀ ਫ਼ਸਲ ਸਮੱਸਿਆ ਲਈ ਆਪਣੇ ਨੇੜਲੇ ਕ੍ਰਿਸ਼ੀ ਵਿਗਿਆਨ ਕੇਂਦਰ (KVK) ਜਾਂ ਖੇਤੀਬਾੜੀ ਅਫ਼ਸਰ ਨਾਲ ਸੰਪਰਕ ਕਰੋ।', ph: 'ਖੇਤੀ ਸਹਾਇਕ ਹੁਣ ਬੰਦ ਹੈ', back: '← ਮੁੱਖ ਪੰਨੇ ਤੇ ਜਾਓ' },
+  hi: { st: 'रुका हुआ', t: 'खेती सहायक कुछ समय के लिए बंद है 🙏', p: 'हम इसे और सुरक्षित और बेहतर बना रहे हैं। यह जल्द ही वापस आएगा।', u: 'ज़रूरी फ़सल समस्या के लिए अपने नज़दीकी कृषि विज्ञान केंद्र (KVK) या कृषि अधिकारी से संपर्क करें।', ph: 'खेती सहायक अभी बंद है', back: '← मुख्य पृष्ठ पर जाएँ' },
+  en: { st: 'Paused', t: 'The farm assistant is paused for a short time 🙏', p: 'We are making it safer and better. It will be back soon.', u: 'For an urgent crop problem, please contact your nearest Krishi Vigyan Kendra (KVK) or agriculture officer.', ph: 'The farm assistant is paused', back: '← Back to the home page' }
+};
+const P = () => PAUSE[lang] || PAUSE.en;
+function renderPaused(box) {
+  const L = P();
+  box.innerHTML = '<h1>' + esc(L.t) + '</h1><p>' + esc(L.p) + '</p><p>' + esc(L.u) + '</p><p><a href="./" style="font-weight:600">' + esc(L.back) + '</a></p>';
+}
+
 function paintUI() {
   const L = U();
   document.documentElement.lang = lang; document.querySelectorAll('#rlsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === lang));
   t.placeholder = L.ph; $('kb').textContent = L.kb; $('disc').textContent = L.disc; $('stt').textContent = L.online; $('newl').textContent = L.newc;
-  const w = $('welcome'); if (w) (user ? renderWelcome(w) : renderSignup(w));
+  const w = $('welcome'); if (w) (PAUSED ? renderPaused(w) : user ? renderWelcome(w) : renderSignup(w));
+  if (PAUSED) { t.placeholder = P().ph; $('stt').textContent = P().st; const dot = $('stt').previousElementSibling; if (dot) dot.style.background = '#e0a43a'; }
 }
 function renderWelcome(box) {
   const L = U(), T = TABS.find(x => x.id === tab);
@@ -240,7 +254,7 @@ function renderWelcome(box) {
   box.querySelectorAll('.q').forEach(b => b.onclick = () => ask(b.dataset.q));
   const ny = box.querySelector('#notyou'); if (ny) ny.onclick = () => { renderSignup(box); const u = user || {}; $('su-name').value = u.name || ''; $('su-village').value = u.village || ''; $('su-district').value = u.district || ''; };
 }
-function welcome() { wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (user) renderWelcome(w); else renderSignup(w); }
+function welcome() { wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
 
 function bubble(who, html, withMeta) {
   const r = document.createElement('div'); r.className = 'row ' + who;
@@ -294,13 +308,14 @@ file.onchange = async () => {
 };
 
 function grow() { t.style.height = 'auto'; t.style.height = Math.min(t.scrollHeight, 140) + 'px'; }
-function upd() { send.disabled = busy || (!t.value.trim() && !photo); }
+function upd() { send.disabled = PAUSED || busy || (!t.value.trim() && !photo); }
 t.addEventListener('input', () => { grow(); upd(); });
 const fine = matchMedia('(pointer:fine)').matches;
 t.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey && fine && !e.isComposing) { e.preventDefault(); $('f').requestSubmit(); } });
 $('f').onsubmit = ev => { ev.preventDefault(); ask(t.value); };
 
 async function ask(text) {
+  if (PAUSED) return;
   if (!user) { if (!$('su')) welcome(); const e = $('su-err'); if (e) e.textContent = S().first; const n = $('su-name'); if (n) n.focus(); return; }
   text = String(text || '').trim();
   if (busy || (!text && !photo)) return;
@@ -335,7 +350,8 @@ document.querySelectorAll('#rlsw button').forEach(b => b.onclick = () => {
 $('newc').onclick = () => { if (busy) return; sid = newId(); ls.set('amrkhet_guest', sid); clearPhoto(); welcome(); };
 
 welcome(); paintUI(); upd();
-try { const q = new URLSearchParams(location.search).get('q'); if (q) { t.value = q.slice(0, 500); grow(); upd(); } } catch (e) {}
+if (PAUSED) { t.disabled = true; $('pick').disabled = true; $('newc').hidden = true; }
+if (!PAUSED) try { const q = new URLSearchParams(location.search).get('q'); if (q) { t.value = q.slice(0, 500); grow(); upd(); } } catch (e) {}
 }
 </script>
 </body>
