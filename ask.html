@@ -336,6 +336,7 @@ async function ask(text) {
     if (!r.ok) throw new Error('HTTP ' + r.status);
     const j = await r.json(), out = j.output || j.text || '';
     wr.remove();
+    if (j.token && user) { user.token = j.token; ls.set('amrkhet_user', JSON.stringify(user)); }   // pass renewed: no second sign-up
     if (j.code === 'signup') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
     else { bubble('bot', fmt(out), true); if (!j.code) chips(out); }
   } catch (e) { wr.remove(); bubble('bot', esc(L.err), true); }
