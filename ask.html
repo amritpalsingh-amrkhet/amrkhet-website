@@ -95,6 +95,12 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
 @media (max-width:520px){header{gap:8px;padding:8px 10px}header .logo{height:38px}#stt{display:none}.newc span{display:none}.newc{padding:6px 10px}.rlsw button{min-width:32px;padding:5px 8px} }
 @media (prefers-reduced-motion:reduce){.m,.q,.dots i{animation:none;transition:none} }
 .rlab{display:none}
+.info{display:flex;gap:6px;justify-content:center;padding:0 0 8px;flex-wrap:wrap}.info[hidden]{display:none}
+.info button{flex:1 1 auto;border:1.5px solid var(--straw);background:var(--paper);color:var(--crop);border-radius:999px;padding:7px 10px;font-size:13.5px;font-weight:600;min-height:38px;white-space:nowrap}
+.info button:hover{background:var(--tint)}
+.ib-t{font-weight:700;margin:0 0 6px}.ib-d{font:inherit;font-size:15px;padding:7px 10px;border:1.5px solid var(--straw);border-radius:10px;background:#fff;color:var(--ink);max-width:100%;margin-bottom:8px}
+.ib-r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--straw)}.ib-r b{font-weight:700}.ib-r span:nth-child(even){text-align:right}.ib-r small{color:#55604f;font-size:13px}.ib-r small:nth-child(even){text-align:right}
+.ib-r a{color:var(--leaf);font-weight:600}.ib-n{font-size:12.5px;color:#55604f;margin:8px 0 0}.ib-b summary{cursor:pointer;color:var(--leaf);font-weight:600;padding:8px 0}
 .caps li{background:none!important;padding:0 10px 0 0!important;font-size:13.5px!important;color:#55604f!important;border-radius:0!important}
 .tabs{flex-wrap:wrap!important;overflow:visible!important}
 .rlsw button{min-width:0}
@@ -123,6 +129,7 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
 <div id="log" aria-live="polite"><div class="wrap" id="wrap"></div></div>
 
 <div class="composer"><div class="in">
+  <div class="info" id="info" hidden></div>
   <div id="prev"></div>
   <form id="f">
     <input type="file" id="file" accept="image/*" hidden>
@@ -240,8 +247,51 @@ function renderPaused(box) {
   box.innerHTML = '<h1>' + esc(L.t) + '</h1><p>' + esc(L.p) + '</p><p>' + esc(L.u) + '</p><p><a href="./" style="font-weight:600">' + esc(L.back) + '</a></p>';
 }
 
+// --- Weather, mandi prices, subsidies: no AI, no question used. Texts come from n8n tables. ---
+const INFO_HOOK = 'https://bold-pine-391555.hostingersite.com/webhook/amrkhet-info';
+const INFO_ON = ['weather', 'mandi', 'subsidy'];   // take one out here to hide its button
+const IN = {
+  pa: { weather: '🌦️ ਮੌਸਮ', mandi: '💰 ਮੰਡੀ ਭਾਅ', subsidy: '🏛️ ਸਬਸਿਡੀਆਂ', pick: 'ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ', load: 'ਖੋਲ੍ਹ ਰਹੇ ਹਾਂ…', fail: 'ਹੁਣ ਇਹ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਦੇਖੋ।', nowx: 'ਹੁਣ ਮੌਸਮ ਦੀ ਤਾਜ਼ਾ ਜਾਣਕਾਰੀ ਨਹੀਂ ਹੈ।', nomd: 'ਇਸ ਜ਼ਿਲ੍ਹੇ ਦੇ ਪਿਛਲੇ 7 ਦਿਨਾਂ ਦੇ ਭਾਅ ਨਹੀਂ ਮਿਲੇ।', nosb: 'ਹੁਣ ਸਾਡੀ ਸੂਚੀ ਵਿੱਚ ਕੋਈ ਖੁੱਲ੍ਹੀ ਸਬਸਿਡੀ ਨਹੀਂ ਹੈ। ਆਪਣੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਤੋਂ ਪੁੱਛੋ।', rain: 'ਮੀਂਹ', wind: 'ਹਵਾ', qtl: '₹ ਪ੍ਰਤੀ ਕੁਇੰਟਲ', usual: 'ਆਮ ਭਾਅ', more: 'ਹੋਰ ਭਾਅ ਦੇਖੋ', wxn: 'ਅੰਦਾਜ਼ਾ ਹੈ, ਬਦਲ ਸਕਦਾ ਹੈ। ਸਰੋਤ: Open-Meteo', mdn: 'ਭਾਅ ਮੰਡੀ ਅਤੇ ਕੁਆਲਿਟੀ ਨਾਲ ਬਦਲਦੇ ਹਨ। ਸਰੋਤ: Agmarknet (data.gov.in)', last: 'ਆਖ਼ਰੀ ਤਾਰੀਖ਼', chk: 'ਅਸੀਂ ਆਖ਼ਰੀ ਵਾਰ ਦੇਖਿਆ', site: 'ਸਰਕਾਰੀ ਵੈੱਬਸਾਈਟ', sbn: 'ਅਰਜ਼ੀ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਤੋਂ ਪੱਕਾ ਕਰੋ।', sky: ['ਸਾਫ਼', 'ਬੱਦਲ', 'ਧੁੰਦ', 'ਮੀਂਹ', 'ਗਰਜ ਨਾਲ ਮੀਂਹ'], day: ['ਅੱਜ', 'ਕੱਲ੍ਹ'], mon: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'], wd: ['ਐਤਵਾਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨੀਵਾਰ'] },
+  hi: { weather: '🌦️ मौसम', mandi: '💰 मंडी भाव', subsidy: '🏛️ सब्सिडी', pick: 'ज़िला चुनें', load: 'खोल रहे हैं…', fail: 'अभी यह जानकारी नहीं मिल सकी। कुछ देर बाद देखें।', nowx: 'अभी मौसम की ताज़ा जानकारी नहीं है।', nomd: 'इस ज़िले के पिछले 7 दिनों के भाव नहीं मिले।', nosb: 'अभी हमारी सूची में कोई खुली सब्सिडी नहीं है। अपने कृषि कार्यालय से पूछें।', rain: 'बारिश', wind: 'हवा', qtl: '₹ प्रति क्विंटल', usual: 'आम भाव', more: 'और भाव देखें', wxn: 'अनुमान है, बदल सकता है। स्रोत: Open-Meteo', mdn: 'भाव मंडी और क्वालिटी से बदलते हैं। स्रोत: Agmarknet (data.gov.in)', last: 'आख़िरी तारीख़', chk: 'हमने आख़िरी बार देखा', site: 'सरकारी वेबसाइट', sbn: 'आवेदन से पहले अपने कृषि कार्यालय से पक्का कर लें।', sky: ['साफ़', 'बादल', 'कोहरा', 'बारिश', 'गरज के साथ बारिश'], day: ['आज', 'कल'], mon: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'], wd: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] },
+  en: { weather: '🌦️ Weather', mandi: '💰 Mandi prices', subsidy: '🏛️ Subsidies', pick: 'Choose district', load: 'Opening…', fail: 'We could not get this just now. Please look again later.', nowx: 'There is no fresh forecast right now.', nomd: 'No prices from the last 7 days for this district.', nosb: 'There is no open subsidy on our list right now. Please ask your agriculture office.', rain: 'Rain', wind: 'Wind', qtl: '₹ per quintal', usual: 'usual price', more: 'More prices', wxn: 'A forecast can change. Source: Open-Meteo', mdn: 'Prices differ by mandi and quality. Source: Agmarknet (data.gov.in)', last: 'Last date', chk: 'We last checked', site: 'Official website', sbn: 'Confirm with your agriculture office before you apply.', sky: ['Clear', 'Cloudy', 'Fog', 'Rain', 'Thunderstorm'], day: ['Today', 'Tomorrow'], mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] }
+};
+const CROP = [[/^wheat/i, 'ਕਣਕ', 'गेहूँ'], [/basmati/i, 'ਬਾਸਮਤੀ', 'बासमती'], [/^paddy/i, 'ਝੋਨਾ', 'धान'], [/^rice/i, 'ਚੌਲ', 'चावल'], [/^maize/i, 'ਮੱਕੀ', 'मक्का'], [/^cotton/i, 'ਕਪਾਹ', 'कपास'], [/^mustard/i, 'ਸਰ੍ਹੋਂ', 'सरसों'], [/^potato/i, 'ਆਲੂ', 'आलू'], [/^kinnow/i, 'ਕਿੰਨੂ', 'किन्नू'], [/^onion(?! green)/i, 'ਪਿਆਜ਼', 'प्याज़'], [/^tomato/i, 'ਟਮਾਟਰ', 'टमाटर'], [/^(green )?peas/i, 'ਮਟਰ', 'मटर'], [/^cauliflower/i, 'ਗੋਭੀ', 'फूलगोभी'], [/^cabbage/i, 'ਬੰਦ ਗੋਭੀ', 'पत्तागोभी'], [/^carrot/i, 'ਗਾਜਰ', 'गाजर'], [/^brinjal/i, 'ਬੈਂਗਣ', 'बैंगन'], [/^bhindi/i, 'ਭਿੰਡੀ', 'भिंडी'], [/^garlic/i, 'ਲਸਣ', 'लहसुन'], [/^green chil/i, 'ਹਰੀ ਮਿਰਚ', 'हरी मिर्च'], [/^spinach/i, 'ਪਾਲਕ', 'पालक'], [/^radish|^raddish/i, 'ਮੂਲੀ', 'मूली'], [/^guava/i, 'ਅਮਰੂਦ', 'अमरूद']];
+const crop = c => { const k = CROP.find(x => x[0].test(c)); return k && lang !== 'en' ? k[lang === 'pa' ? 1 : 2] : c; };
+const dm = d => { const x = String(d).split('-'); return Number(x[2]) + ' ' + (IN[lang].mon[x[1] - 1] || ''); };   // own names: many phones have no Punjabi dates
+const sky = c => c <= 1 ? 0 : c <= 3 ? 1 : c <= 48 ? 2 : c >= 95 ? 4 : 3, SKY = ['☀️', '⛅', '🌫️', '🌧️', '⛈️'];
+function infoHtml(kind, j) {
+  const I = IN[lang], row = (a, b, c, d) => '<div class="ib-r"><span>' + a + '</span><span>' + b + '</span><small>' + c + '</small><small>' + d + '</small></div>', no = s => '<p>' + esc(s) + '</p>', foot = s => '<p class="ib-n">' + esc(s) + '</p>';
+  if (kind === 'weather') {
+    if (!j.ok) return no(I.nowx);
+    const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10), gap = d => Math.round((Date.parse(d) - Date.parse(today)) / 86400000);
+    return j.days.map(x => { const k = sky(x.code); return row('<b>' + esc(I.day[gap(x.d)] || I.wd[new Date(x.d + 'T00:00:00Z').getUTCDay()]) + '</b> ' + esc(dm(x.d)), SKY[k] + ' <b>' + Math.round(x.max) + '°</b> / ' + Math.round(x.min) + '°', esc(I.sky[k]) + (x.prob >= 20 || x.rain >= 1 ? (k === 3 ? ' ' : ' · ' + esc(I.rain) + ' ') + Math.round(x.prob) + '%' + (x.rain >= 1 ? ' (' + Math.round(x.rain) + ' mm)' : '') : ''), esc(I.wind) + ' ' + Math.round(x.wind) + ' km/h'); }).join('') + foot(I.wxn);
+  }
+  if (kind === 'mandi') {
+    if (!j.ok) return no(I.nomd);
+    const rank = c => { const i = CROP.findIndex(x => x[0].test(c)); return i < 0 ? 99 : i; }, n = v => '₹' + Number(v).toLocaleString('en-IN');
+    const list = j.rows.slice().sort((a, b) => rank(a.c) - rank(b.c) || a.c.localeCompare(b.c) || b.date.localeCompare(a.date)).map(x => row('<b>' + esc(crop(x.c)) + '</b>', '<b>' + n(x.md) + '</b>', esc(x.m) + ' · ' + esc(dm(x.date)), n(x.lo) + ' – ' + n(x.hi)));
+    return '<p class="ib-n">' + esc(I.qtl + ' · ' + I.usual) + '</p>' + list.slice(0, 10).join('') + (list.length > 10 ? '<details class="ib-b"><summary>' + esc(I.more) + ' (' + (list.length - 10) + ')</summary>' + list.slice(10).join('') + '</details>' : '') + foot(I.mdn);
+  }
+  if (!j.ok) return no(I.nosb);
+  return j.rows.map(x => '<div class="ib-r" style="grid-template-columns:1fr"><b>' + esc(x.title[lang] || x.title.en) + '</b><span style="text-align:left">' + esc(x.details[lang] || x.details.en || '') + '</span>' + (x.until ? '<span style="text-align:left"><b>' + esc(I.last) + ': ' + esc(dm(x.until)) + '</b></span>' : '') + (/^https:\/\//.test(x.link) ? '<a href="' + esc(x.link) + '" target="_blank" rel="noopener noreferrer">' + esc(I.site) + '</a>' : '') + '<small style="text-align:left">' + esc(I.chk) + ': ' + esc(dm(x.checked)) + '</small></div>').join('') + foot(I.sbn);
+}
+async function info(kind) {
+  if (busy || !user || PAUSED) return;
+  const I = IN[lang], w = $('welcome'); if (w) w.remove();
+  const m = bubble('bot', '<p class="ib-t">' + esc(I[kind]) + '</p>' + (kind === 'subsidy' ? '' : '<select class="ib-d" aria-label="' + esc(I.pick) + '"><option value="">' + esc(I.pick) + '</option>' + DISTRICTS.filter(x => x[0] !== 'Other').map(([e, p]) => '<option value="' + e + '">' + esc(lang === 'pa' ? p : e) + '</option>').join('') + '</select>') + '<div class="ib-x"></div>').querySelector('.m');
+  const box = m.querySelector('.ib-x'), sel = m.querySelector('select'); let turn = 0;
+  const load = async () => {
+    const my = ++turn; if (sel && !sel.value) { box.innerHTML = ''; return; }
+    box.innerHTML = '<p>' + esc(I.load) + '</p>'; let h;
+    try { const r = await fetch(INFO_HOOK + '?kind=' + kind + (sel ? '&district=' + encodeURIComponent(sel.value) : '')); if (!r.ok) throw 0; h = infoHtml(kind, await r.json()); } catch (e) { h = '<p>' + esc(I.fail) + '</p>'; }
+    if (my === turn) box.innerHTML = h;
+  };
+  if (sel) { sel.value = user.district || ''; if (sel.selectedIndex < 0) sel.value = ''; sel.onchange = load; }
+  await load(); m.parentNode.scrollIntoView({ block: 'start' });
+}
+function paintInfo() { const b = $('info'); b.hidden = !user || PAUSED; b.innerHTML = INFO_ON.map(k => '<button type="button" data-k="' + k + '">' + esc(IN[lang][k]) + '</button>').join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => info(x.dataset.k)); }
 function paintUI() {
-  const L = U();
+  const L = U(); paintInfo();
   document.documentElement.lang = lang; document.querySelectorAll('#rlsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === lang));
   t.placeholder = L.ph; $('kb').textContent = L.kb; $('disc').textContent = L.disc; $('stt').textContent = L.online; $('newl').textContent = L.newc;
   const w = $('welcome'); if (w) (PAUSED ? renderPaused(w) : user ? renderWelcome(w) : renderSignup(w));
@@ -257,7 +307,7 @@ function renderWelcome(box) {
   box.querySelectorAll('.q').forEach(b => b.onclick = () => ask(b.dataset.q));
   const ny = box.querySelector('#notyou'); if (ny) ny.onclick = () => { renderSignup(box); const u = user || {}; $('su-name').value = u.name || ''; $('su-village').value = u.village || ''; $('su-district').value = u.district || ''; };
 }
-function welcome() { wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
+function welcome() { paintInfo(); wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
 
 function bubble(who, html, withMeta) {
   const r = document.createElement('div'); r.className = 'row ' + who;
