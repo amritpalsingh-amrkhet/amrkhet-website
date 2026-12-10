@@ -121,6 +121,26 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
 .su-note{font-size:12.5px;color:#55604f;margin:0}.su-note a{color:var(--leaf)}
 .notyou{background:none;border:0;padding:0;margin:2px 0 0;color:var(--leaf);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
 @media (min-width:640px){.su{grid-template-columns:1fr 1fr}.su .su-err,.su .su-go,.su .su-note{grid-column:1/-1}}
+.row.bot .m.wide{max-width:none;flex:1;min-width:0;padding:14px 15px 10px}
+.row.hasc{scroll-margin-top:8px}
+.ac{white-space:normal}.ac p,.ac h2,.ac h3,.ac h4,.ac ul{margin:0}.ac ul{padding-left:20px}.ac li+li{margin-top:4px}
+.ac h2{font-size:21px;line-height:1.3;color:var(--crop)}.ac h3{font-size:16px;color:var(--crop);margin-bottom:6px}.ac h4{font-size:15px;color:var(--crop)}
+.ac-s{font-size:13.5px;color:#55604f}
+.ac-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}.ac-h>div{min-width:0;overflow-wrap:anywhere}
+.ac-l{flex:none;min-height:44px;border:1.5px solid var(--crop);background:#fff;color:var(--crop);border-radius:999px;padding:0 14px;font-size:15px;font-weight:600}.ac-l[hidden]{display:none}.ac-l[aria-pressed=true]{background:var(--crop);color:#fff}
+.ac-c{margin-top:10px}.ac-c .ac-s{display:flex;justify-content:space-between;gap:10px}.ac-c b{color:var(--ink)}
+.ac-b{height:7px;border-radius:4px;background:var(--straw);margin-top:4px;overflow:hidden}.ac-b i{display:block;height:100%;background:var(--leaf)}.ac-c.medium .ac-b i{background:var(--sarson)}.ac-c.low .ac-b i{background:#c8452f}
+.ac section{border-top:1px solid var(--straw);margin-top:13px;padding-top:12px}
+.ac-yn{display:flex;gap:8px;margin-top:8px}.ac-yn button{flex:1;min-height:46px;border:1.5px solid var(--crop);background:#fff;color:var(--crop);border-radius:12px;font-weight:700}.ac-yn button[aria-pressed=true]{background:var(--crop);color:#fff}
+.ac-r:not(:empty){margin-top:8px!important;background:var(--tint);border-radius:10px;padding:8px 11px;font-size:15px}
+.ac summary{cursor:pointer;color:var(--leaf);font-weight:600;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}.ac summary::-webkit-details-marker{display:none}.ac summary::after{content:"";width:8px;height:8px;border:solid var(--leaf);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 2px 0 auto}.ac details[open] summary::after{transform:rotate(225deg);margin-top:4px}
+.ac-g{display:flex;gap:10px}.ac-g+.ac-g{margin-top:10px}.ac-g>span{font-size:19px;line-height:1.3}.ac-g>div{min-width:0;flex:1}
+.ac-d{margin-top:13px;background:var(--tint);border-radius:12px;padding:11px 13px}.ac-d p+p{margin-top:8px}
+.ac-w{margin-top:13px;background:var(--ylw);color:#5a4b10;border-radius:12px;padding:11px 13px;font-size:15px}
+.ac-n{margin-top:12px!important;font-size:15px}.ac-src{margin-top:12px!important}
+.ac-e{padding:4px 0 8px}.row.bot .m .ac-e a.call{margin:6px 8px 0 0;font-size:15px}.row.bot .m .ac-e a.call.alt{background:#fff;color:var(--crop);box-shadow:inset 0 0 0 1.5px var(--crop)}
+.ac .qr{margin:13px 0 0}.ac .qr button{min-height:44px;padding:7px 14px}.ac .qr:empty{display:none}
+@media (max-width:520px){.row.hasc .av{display:none}}
 </style>
 </head>
 <body>
@@ -333,32 +353,116 @@ const calls = html => html.replace(/<a [^>]*>[\s\S]*?<\/a>|<[^>]+>|[^<]+/g, seg 
   const w = CALL[lang] || CALL.en;
   return pre + '<span class="num">' + n + '</span> <a class="call" href="tel:' + t + '" data-w="' + w + '" aria-label="' + w + ' ' + n.replace(/[()]/g, '') + '"></a>';
 }));
-function bubble(who, html, withMeta) {
+/* Answer cards: n8n sends the same answer as text and as a card. Anything wrong with the card = the text is shown. */
+const CT = {
+  pa: { listen: 'ਸੁਣੋ', stop: 'ਰੋਕੋ', est: 'AI ਦਾ ਅੰਦਾਜ਼ਾ', lv: { high: 'ਸੰਭਾਵਨਾ ਵੱਧ ਹੈ', medium: 'ਖੇਤ ਵਿੱਚ ਪੱਕਾ ਕਰੋ', low: 'ਪੱਕਾ ਨਹੀਂ, ਮਾਹਿਰ ਨੂੰ ਦਿਖਾਓ' }, look: 'ਖੇਤ ਵਿੱਚ ਦੇਖੋ', yes: 'ਹਾਂ', no: 'ਨਹੀਂ', all: 'ਪੂਰੀ ਪਛਾਣ', how: 'ਪਛਾਣ', key: 'ਮੁੱਖ ਗੱਲਾਂ', todo: 'ਕੀ ਕਰੀਏ (PAU ਸਿਫ਼ਾਰਸ਼)', mach: 'ਕੀ ਕਰੀਏ', today: 'ਅੱਜ', week: 'ਇਸ ਹਫ਼ਤੇ', season: 'ਅਗਲੀ ਫ਼ਸਲ', now: 'ਹੋਰ', spray: 'ਕੀ ਛਿੜਕੀਏ, ਪ੍ਰਤੀ ਏਕੜ', put: 'ਕੀ ਪਾਈਏ, ਪ੍ਰਤੀ ਏਕੜ', water: 'ਪਾਣੀ', when: 'ਕਦੋਂ', care: 'ਧਿਆਨ', seed: 'ਬੀਜ ਸੋਧ', see: 'ਦਵਾਈ ਅਤੇ ਮਾਤਰਾ ਸਕਰੀਨ ਤੇ ਦੇਖੋ।', others: 'ਹੋਰ ਮਾਹਿਰ', sure: 'ਜੇ ਪਛਾਣ ਪੱਕੀ ਹੋ ਜਾਵੇ, ਤਾਂ ਕੀ ਕਰੀਏ', ext: 'PAU ਐਕਸ.',
+    b: { acres: ['🧮 ਮੇਰੇ ਏਕੜ'], alt: ['💊 ਹੋਰ ਦਵਾਈ'], next: ['⏰ ਅਗਲਾ ਛਿੜਕਾਅ'], photo: ['📷 ਨੇੜਿਓਂ ਫ਼ੋਟੋ ਭੇਜੋ'], more: ['ਹੋਰ ਦੱਸੋ', 'ਇਸ ਬਾਰੇ ਹੋਰ ਦੱਸੋ।'], variety: ['🌱 ਕਿਹੜੀ ਕਿਸਮ ਲਾਵਾਂ?', 'ਇਸ ਰੋਗ ਦਾ ਟਾਕਰਾ ਕਰਨ ਵਾਲੀਆਂ ਕਿਸਮਾਂ ਕਿਹੜੀਆਂ ਹਨ?'], spread: ['🛑 ਫੈਲਣ ਤੋਂ ਰੋਕੋ', 'ਇਸ ਰੋਗ ਨੂੰ ਬਾਕੀ ਖੇਤ ਵਿੱਚ ਫੈਲਣ ਤੋਂ ਕਿਵੇਂ ਰੋਕਾਂ?'], threshold: ['🔍 ਕੀ ਛਿੜਕਾਅ ਲੋੜੀਂਦਾ ਹੈ?', 'ਕਿੰਨਾ ਹਮਲਾ ਹੋਣ ਤੇ ਛਿੜਕਾਅ ਕਰਨਾ ਚਾਹੀਦਾ ਹੈ?'], nospray: ['🌿 ਬਿਨਾਂ ਦਵਾਈ', 'ਬਿਨਾਂ ਛਿੜਕਾਅ ਇਸ ਕੀੜੇ ਨੂੰ ਕਿਵੇਂ ਰੋਕਾਂ?'], timing: ['⏰ ਛਿੜਕਾਅ ਦਾ ਸਹੀ ਸਮਾਂ', 'ਇਸ ਨਦੀਨ ਤੇ ਛਿੜਕਾਅ ਦਾ ਸਹੀ ਸਮਾਂ ਕਿਹੜਾ ਹੈ?'], noherb: ['🌿 ਬਿਨਾਂ ਦਵਾਈ', 'ਬਿਨਾਂ ਦਵਾਈ ਇਸ ਨਦੀਨ ਨੂੰ ਕਿਵੇਂ ਰੋਕਾਂ?'], howmuch: ['⚖️ ਕਿੰਨੀ ਪਾਵਾਂ?', 'ਇਸ ਘਾਟ ਲਈ ਕਿਹੜੀ ਖਾਦ, ਕਿੰਨੀ ਤੇ ਕਦੋਂ ਪਾਵਾਂ?'], soil: ['🧪 ਮਿੱਟੀ ਪਰਖ', 'ਮਿੱਟੀ ਦੀ ਪਰਖ ਕਿਵੇਂ ਕਰਾਵਾਂ?'], cost: ['💰 ਪ੍ਰਤੀ ਏਕੜ ਖ਼ਰਚਾ', 'ਇਸ ਮਸ਼ੀਨ ਦਾ ਪ੍ਰਤੀ ਏਕੜ ਖ਼ਰਚਾ ਕਿੰਨਾ ਆਵੇਗਾ?'], rent: ['🤝 ਕਿਰਾਏ ਤੇ ਜਾਂ ਆਪਣੀ?', 'ਇਹ ਮਸ਼ੀਨ ਖ਼ਰੀਦਾਂ ਜਾਂ ਕਿਰਾਏ ਤੇ ਲਵਾਂ?'], settings: ['🔧 ਸੈਟਿੰਗ', 'ਇਸ ਮਸ਼ੀਨ ਦੀ ਸਹੀ ਸੈਟਿੰਗ ਦੱਸੋ।'] } },
+  hi: { listen: 'सुनें', stop: 'रोकें', est: 'AI का अंदाज़ा', lv: { high: 'संभावना ज़्यादा है', medium: 'खेत में पक्का करें', low: 'पक्का नहीं, विशेषज्ञ को दिखाएँ' }, look: 'खेत में देखें', yes: 'हाँ', no: 'नहीं', all: 'पूरी पहचान', how: 'पहचान', key: 'मुख्य बातें', todo: 'क्या करें (PAU सिफ़ारिश)', mach: 'क्या करें', today: 'आज', week: 'इस हफ़्ते', season: 'अगली फ़सल', now: 'और', spray: 'क्या छिड़कें, प्रति एकड़', put: 'क्या डालें, प्रति एकड़', water: 'पानी', when: 'कब', care: 'सावधानी', seed: 'बीज उपचार', see: 'दवा और मात्रा स्क्रीन पर देखें।', others: 'और विशेषज्ञ', sure: 'पहचान पक्की हो जाए, तो क्या करें', ext: 'PAU एक्स.',
+    b: { acres: ['🧮 मेरे एकड़'], alt: ['💊 दूसरी दवा'], next: ['⏰ अगला छिड़काव'], photo: ['📷 पास से फ़ोटो भेजें'], more: ['और बताइए', 'इसके बारे में और बताइए।'], variety: ['🌱 कौन सी किस्म लगाऊँ?', 'इस रोग को सहने वाली किस्में कौन सी हैं?'], spread: ['🛑 फैलने से रोकें', 'इस रोग को बाकी खेत में फैलने से कैसे रोकूँ?'], threshold: ['🔍 क्या छिड़काव ज़रूरी है?', 'कितना हमला होने पर छिड़काव करना चाहिए?'], nospray: ['🌿 बिना दवा', 'बिना छिड़काव इस कीड़े को कैसे रोकूँ?'], timing: ['⏰ छिड़काव का सही समय', 'इस खरपतवार पर छिड़काव का सही समय कौन सा है?'], noherb: ['🌿 बिना दवा', 'बिना दवा इस खरपतवार को कैसे रोकूँ?'], howmuch: ['⚖️ कितनी डालूँ?', 'इस कमी के लिए कौन सी खाद, कितनी और कब डालूँ?'], soil: ['🧪 मिट्टी जाँच', 'मिट्टी की जाँच कैसे कराऊँ?'], cost: ['💰 प्रति एकड़ खर्च', 'इस मशीन का प्रति एकड़ खर्च कितना आएगा?'], rent: ['🤝 किराए पर या अपनी?', 'यह मशीन खरीदूँ या किराए पर लूँ?'], settings: ['🔧 सेटिंग', 'इस मशीन की सही सेटिंग बताइए।'] } },
+  en: { listen: 'Listen', stop: 'Stop', est: "AI's estimate", lv: { high: 'Likely', medium: 'Confirm in the field', low: 'Not sure, show an expert' }, look: 'Check in the field', yes: 'Yes', no: 'No', all: 'All the signs', how: 'How to recognise it', key: 'Key points', todo: 'What to do (PAU advice)', mach: 'What to do', today: 'Today', week: 'This week', season: 'Next season', now: 'Also', spray: 'What to spray, per acre', put: 'What to apply, per acre', water: 'Water', when: 'When', care: 'Care', seed: 'Seed treatment', see: 'See the medicine and dose on the screen.', others: 'More experts', sure: 'What to do once this is confirmed', ext: 'PAU ext.',
+    b: { acres: ['🧮 My acres'], alt: ['💊 Another product'], next: ['⏰ Next spray'], photo: ['📷 Send a closer photo'], more: ['Tell me more', 'Tell me more about this.'], variety: ['🌱 Which variety?', 'Which varieties resist this disease?'], spread: ['🛑 Stop the spread', 'How do I stop this disease spreading to the rest of the field?'], threshold: ['🔍 Do I need to spray?', 'How bad must the attack be before I spray?'], nospray: ['🌿 Without spray', 'How do I control this pest without spraying?'], timing: ['⏰ Right time to spray', 'When is the right time to spray this weed?'], noherb: ['🌿 Without spray', 'How do I control this weed without herbicide?'], howmuch: ['⚖️ How much to apply?', 'Which fertiliser, how much and when for this deficiency?'], soil: ['🧪 Soil test', 'How do I get my soil tested?'], cost: ['💰 Cost per acre', 'What will this machine cost per acre?'], rent: ['🤝 Rent or buy?', 'Should I buy this machine or rent it?'], settings: ['🔧 Settings', 'What are the right settings for this machine?'] } }
+};
+const strs = x => (Array.isArray(x) ? x : []).filter(y => typeof y === 'string' && y.trim());
+const okCard = c => !!c && c.v === 1 && !!CT[c.lang] && typeof c.title === 'string' && !!c.title.trim() && !!c.steps;
+function cardHtml(c) {
+  const L = CT[c.lang], sec = (h, x) => x ? '<section>' + (h ? '<h3>' + h + '</h3>' : '') + x + '</section>' : '', li = a => a.length > 1 ? '<ul>' + a.map(x => '<li>' + esc(x) + '</li>').join('') + '</ul>' : '<p>' + esc(a[0]) + '</p>';
+  const fold = (t, x) => '<details><summary>' + t + '</summary>' + x + '</details>';
+  const facts = strs(c.facts), problem = /^(disease|pest|weed|nutrient)$/.test(c.kind);
+  const pct = typeof c.pct === 'number' && c.pct >= 0 && c.pct <= 100 ? Math.round(c.pct) : null, word = L.lv[c.level] || '';
+  let h = (c.greet ? '<p class="ac-s">' + esc(c.greet) + '</p>' : '') + '<div class="ac-h"><div><h2>' + esc(c.title) + '</h2>' + (c.title_pa && c.title_pa !== c.title || c.sci ? '<p class="ac-s">' + [c.title_pa && c.title_pa !== c.title ? '<span lang="pa">' + esc(c.title_pa) + '</span>' : '', c.sci ? '<i lang="la">' + esc(c.sci) + '</i>' : ''].filter(Boolean).join(' · ') + '</p>' : '') + '</div><button type="button" class="ac-l" hidden>🔊 <span>' + L.listen + '</span></button></div>';
+  if (pct !== null) h += '<div class="ac-c ' + (c.level || '') + '"><div class="ac-s"><span>' + L.est + (word ? ' · ' + word : '') + '</span><b>' + pct + '%</b></div><div class="ac-b"><i style="width:' + pct + '%"></i></div></div>';
+  else if (word && problem) h += '<p class="ac-s">' + L.est + ' · ' + word + '</p>';
+  const ck = c.check && c.check.q && c.check.yes && c.check.no ? c.check : null;
+  if (ck) h += sec('🔍 ' + L.look, '<p>' + esc(ck.q) + '</p><div class="ac-yn"><button type="button" data-a="yes" aria-pressed="false">' + L.yes + '</button><button type="button" data-a="no" aria-pressed="false">' + L.no + '</button></div><p class="ac-r" role="status"></p>' + (facts.length ? fold(L.all + ' (' + facts.length + ')', li(facts)) : ''));
+  else if (facts.length) h += sec(problem ? '🔍 ' + L.how : 'ℹ️ ' + L.key, li(facts));
+  const G = [['today', '☀️'], ['week', '📅'], ['season', '🌱']].filter(g => strs(c.steps[g[0]]).length), rest = strs(c.steps.now);
+  const warn = c.spray_text ? '<div class="ac-w">' + (c.spray === 'none' ? '🚫 ' : '⚠️ ') + esc(c.spray_text) + '</div>' : '', todo = G.map(g => '<div class="ac-g"><span aria-hidden="true">' + g[1] + '</span><div><h4>' + L[g[0]] + '</h4>' + li(strs(c.steps[g[0]])) + '</div></div>').join('') + (rest.length ? (G.length ? '<div class="ac-g"><span aria-hidden="true">•</span><div><h4>' + L.now + '</h4>' + li(rest) + '</div></div>' : li(rest)) : '');
+  h += c.spray === 'low' ? warn + (todo ? sec('', fold('📋 ' + L.sure, todo)) : '') : sec('📋 ' + (c.kind === 'machinery' ? L.mach : L.todo), todo);   // not sure: the warning first, the steps folded
+  const pr = (Array.isArray(c.products) ? c.products : []).filter(p => p && p.name && p.dose), seed = strs(c.seed);
+  if (pr.length) h += '<div class="ac-d"><h3>💊 ' + (c.kind === 'nutrient' ? L.put : L.spray) + '</h3>' + pr.map(p => '<p><b>' + esc(p.name) + '</b><br>' + esc(p.dose) + (p.water ? ' · ' + L.water + ': ' + esc(p.water) : '') + '</p>').join('') + (c.when ? '<p>⏰ <b>' + L.when + ':</b> ' + esc(c.when) + '</p>' : '') + (c.care ? '<p>⚠️ <b>' + L.care + ':</b> ' + esc(c.care) + '</p>' : '') + '</div>';
+  else if (c.spray !== 'low') h += warn;
+  if (seed.length) h += sec('🌱 ' + L.seed, li(seed));
+  if (c.note) h += '<p class="ac-n">ℹ️ ' + esc(c.note) + '</p>';
+  if (c.exp && Array.isArray(c.exp.list) && c.exp.list.length) {
+    const num = (n, alt) => { const t = telOf(String(n || '').trim()); return t ? '<a class="call' + (alt ? ' alt' : '') + '" href="tel:' + t + '" data-w="' + (CALL[c.lang] || CALL.en) + ' · ' + esc(n) + '" aria-label="' + (CALL[c.lang] || CALL.en) + ' ' + esc(n) + '"></a>' : n ? '<b>' + esc(n) + '</b>' : ''; };
+    const row = x => '<div class="ac-e"><p><b>' + esc(x.org || '') + '</b>' + (x.name ? '<br><span class="ac-s">' + esc(x.name) + (x.ext ? ' (' + L.ext + ' ' + esc(x.ext) + ')' : '') + '</span>' : '') + '</p>' + num(x.mobile) + num(x.office, !!x.mobile) + '</div>';
+    const tail = (c.exp.ask ? '<p class="ac-s">📍 ' + esc(c.exp.ask) + '</p>' : '') + (c.exp.tip ? '<p class="ac-s">🕘 ' + esc(c.exp.tip) + '</p>' : ''), l = c.exp.list.filter(Boolean);
+    h += c.spray ? sec('👨‍🌾 ' + esc(c.exp.title || ''), row(l[0]) + (l.length > 1 ? fold(L.others + ' (' + (l.length - 1) + ')', l.slice(1).map(row).join('') + tail) : tail)) : sec('', fold('👨‍🌾 ' + esc(c.exp.title || L.others) + ' (' + l.length + ')', l.map(row).join('') + tail));
+  }
+  if (c.src) h += '<p class="ac-s ac-src">📖 ' + esc(c.src) + '</p>';
+  return '<div class="ac" lang="' + c.lang + '">' + h + '<div class="qr"></div></div>';
+}
+function showCard(c, text) {
+  const html = cardHtml(c), L = CT[c.lang], r = bubble('bot', html, true, text), m = r.querySelector('.m'); r.classList.add('hasc'); m.classList.add('wide');
+  if (c.check) m.querySelectorAll('.ac-yn button').forEach(b => b.onclick = () => { m.querySelectorAll('.ac-yn button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); m.querySelector('.ac-r').textContent = String(c.check[b.dataset.a]); });
+  const box = m.querySelector('.qr'), topic = /\d/.test(c.title) || c.kind === 'machinery' ? '' : c.title + ': ';
+  const act = { acres: () => acresBox(), alt: () => ask(C().altQ), next: () => ask(C().nextQ), photo: () => file.click() };
+  strs(c.buttons).filter(k => L.b[k]).slice(0, 4).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.textContent = L.b[k][0]; b.onclick = () => { if (busy) return; if (k !== 'photo') box.remove(); act[k] ? act[k]() : ask(topic + L.b[k][1]); }; box.appendChild(b); });
+  const l = m.querySelector('.ac-l'); l._c = c; l.onclick = () => listen(c, l); showListen();
+  r.scrollIntoView({ block: 'start' }); return r;
+}
+/* Listen: the phone's own voice. A phone without a Punjabi voice reads the Punjabi words with its Hindi voice. */
+const SYN = window.speechSynthesis && window.SpeechSynthesisUtterance ? window.speechSynthesis : null;
+let saying = null, keep = [];
+function deva(s) {   // Gurmukhi letters -> the same letters in Devanagari
+  const two = { 'ख': 'क', 'घ': 'ग', 'छ': 'च', 'झ': 'ज', 'ठ': 'ट', 'ढ': 'ड', 'थ': 'त', 'ध': 'द', 'फ': 'प', 'भ': 'ब' };
+  return String(s).normalize('NFD').replace(/\u0A38\u0A3C/g, 'श').replace(/\u0A32\u0A3C/g, 'ळ').replace(/ੴ/g, 'एक ओंकार').replace(/\u0A70/g, '\u0902').replace(/\u0A72/g, 'इ').replace(/\u0A73/g, 'उ')
+    .replace(/[\u0A01-\u0A6F]/g, x => String.fromCharCode(x.charCodeAt(0) - 0x100)).replace(/\u0A71([\u0915-\u0939])/g, (a, x) => (two[x] || x) + '\u094D' + x).replace(/[\u0A70-\u0A75]/g, '');
+}
+function voiceFor(l) {
+  if (!SYN) return null;
+  const vs = SYN.getVoices(), f = p => vs.find(v => String(v.lang).replace('_', '-').toLowerCase().startsWith(p));
+  let v = l === 'en' ? f('en-in') || f('en') : f(l);
+  if (v) return { v, t: x => x };
+  return l === 'pa' && (v = f('hi')) ? { v, t: deva } : null;
+}
+function showListen() { document.querySelectorAll('.ac-l').forEach(b => { b.hidden = !voiceFor(b._c.lang); }); }
+if (SYN && SYN.addEventListener) SYN.addEventListener('voiceschanged', showListen);
+function hush() { if (SYN) SYN.cancel(); keep = []; if (saying) { saying.setAttribute('aria-pressed', 'false'); saying.querySelector('span').textContent = CT[saying._c.lang].listen; saying = null; } }
+function sayings(c) {   // what is read out: never a dose, never a phone number
+  const L = CT[c.lang], out = [c.title];
+  if (c.check) out.push(L.look + '. ' + c.check.q);
+  if (c.spray !== 'low') for (const k of ['today', 'week', 'season', 'now']) strs(c.steps[k]).forEach((x, i) => out.push((i || k === 'now' ? '' : L[k] + '. ') + x));
+  if ((c.products || []).length) out.push(L.see); else if (c.spray_text) out.push(c.spray_text);
+  return out.flatMap(x => String(x).replace(/\p{Extended_Pictographic}|\uFE0F/gu, '').replace(/[()"]/g, ' ').split(/(?<=[।!?])\s+|(?<=[^\d]\.)\s+/)).map(x => x.trim()).filter(Boolean);
+}
+function listen(c, b) {
+  if (saying === b) return hush();
+  hush(); const V = voiceFor(c.lang); if (!V) return;
+  saying = b; b.setAttribute('aria-pressed', 'true'); b.querySelector('span').textContent = CT[c.lang].stop;
+  const parts = sayings(c);   // short pieces: Chrome stops long speech after about 15 seconds
+  keep = parts.map((p, i) => { const u = new SpeechSynthesisUtterance(V.t(p)); u.voice = V.v; u.lang = V.v.lang; u.rate = 0.9; if (i === parts.length - 1) u.onend = () => { if (saying === b) hush(); }; u.onerror = e => { if (saying === b && !/interrupted|canceled/.test(e.error)) hush(); }; return u; });
+  keep.forEach(u => SYN.speak(u));
+}
+addEventListener('pagehide', hush);
+function bubble(who, html, withMeta, copy) {
   const r = document.createElement('div'); r.className = 'row ' + who;
   if (who === 'bot') r.innerHTML = '<div class="av"><img src="' + MARK + '" alt=""></div>';
   const m = document.createElement('div'); m.className = 'm'; m.innerHTML = html; r.appendChild(m);
   if (withMeta) {
     const meta = document.createElement('div'); meta.className = 'meta';
-    if (who === 'bot') { const c = document.createElement('button'); c.type = 'button'; c.textContent = U().copy; c.onclick = () => { try { navigator.clipboard.writeText(m.innerText); c.textContent = U().copied; setTimeout(() => c.textContent = U().copy, 1500); } catch (e) {} }; meta.appendChild(c); }
+    if (who === 'bot') { const c = document.createElement('button'); c.type = 'button'; c.textContent = U().copy; c.onclick = () => { try { navigator.clipboard.writeText(copy || m.innerText); c.textContent = U().copied; setTimeout(() => c.textContent = U().copy, 1500); } catch (e) {} }; meta.appendChild(c); }
     const tm = document.createElement('span'); tm.textContent = now(); meta.appendChild(tm); m.appendChild(meta);
   }
   wrap.appendChild(r); scroll(); return r;
 }
 function note(s) { const n = document.createElement('div'); n.className = 'note'; n.textContent = s; wrap.appendChild(n); scroll(); }
 
+function acresBox() {
+  const L = C();
+  const r = bubble('bot', '', false), m = r.querySelector('.m');
+  m.innerHTML = '<div class="acr"><span>' + esc(L.ask) + '</span><input type="number" min="0.5" max="500" step="0.5" inputmode="decimal" aria-label="Acres"><button type="button">' + esc(L.go) + '</button></div>';
+  const inp = m.querySelector('input'); inp.focus();
+  const go = () => { const v = parseFloat(inp.value); if (!(v > 0 && v <= 500)) { inp.focus(); return; } r.remove(); ask(L.acresQ(String(v))); };
+  m.querySelector('button').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
+}
 function chips(ans) {
   const L = C(), isCrop = /💊/.test(ans || '');
   const box = document.createElement('div'); box.className = 'qr';
   const mk = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.onclick = () => { box.remove(); fn(); }; box.appendChild(b); };
   mk(L.ok, () => bubble('bot', esc(L.thanks), true));
   if (isCrop) {
-    mk(L.acres, () => {
-      const r = bubble('bot', '', false), m = r.querySelector('.m');
-      m.innerHTML = '<div class="acr"><span>' + esc(L.ask) + '</span><input type="number" min="0.5" max="500" step="0.5" inputmode="decimal" aria-label="Acres"><button type="button">' + esc(L.go) + '</button></div>';
-      const inp = m.querySelector('input'); inp.focus();
-      const go = () => { const v = parseFloat(inp.value); if (!(v > 0 && v <= 500)) { inp.focus(); return; } r.remove(); ask(L.acresQ(String(v))); };
-      m.querySelector('button').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); go(); } };
-    });
+    mk(L.acres, acresBox);
     mk(L.alt, () => ask(L.altQ));
     mk(L.next, () => ask(L.nextQ));
   }
@@ -396,7 +500,7 @@ async function ask(text) {
   if (!user) { if (!$('su')) welcome(); const e = $('su-err'); if (e) e.textContent = S().first; const n = $('su-name'); if (n) n.focus(); return; }
   text = String(text || '').trim();
   if (busy || (!text && !photo)) return;
-  busy = true; upd();
+  hush(); busy = true; upd();
   const w = $('welcome'); if (w) w.remove();
   bubble('me', (photo ? '<img src="' + photo.preview + '" alt="">' : '') + esc(text), true);
   const fd = new FormData();
@@ -415,7 +519,11 @@ async function ask(text) {
     wr.remove();
     if (j.token && user) { user.token = j.token; ls.set('amrkhet_user', JSON.stringify(user)); }   // pass renewed: no second sign-up
     if (j.code === 'signup' || j.code === 'invite') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
-    else { bubble('bot', calls(fmt(out)), true); if (!j.code) chips(out); }
+    else {
+      let card = false;
+      if (!j.code && okCard(j.card)) try { showCard(j.card, out); card = true; } catch (e) { const x = wrap.querySelector('.row.hasc:last-child'); if (x) x.remove(); }
+      if (!card) { bubble('bot', calls(fmt(out)), true); if (!j.code) chips(out); }
+    }
   } catch (e) { wr.remove(); bubble('bot', esc(L.err), true); }
   clearInterval(tick); $('stt').textContent = L.online;
   busy = false; upd(); if (fine) t.focus();
@@ -423,11 +531,11 @@ async function ask(text) {
 
 document.querySelectorAll('#rlsw button').forEach(b => b.onclick = () => {
   const v = b.dataset.v; if (!okL(v) || v === lang) return;
-  lang = v; ls.set('amrkhet_reply_lang', v); paintUI();
+  hush(); lang = v; ls.set('amrkhet_reply_lang', v); paintUI();
   const nm = (LANGS.find(x => x[0] === v) || [, v])[1];
   if (!$('welcome')) note((UI[v] && UI[v].switched) || ('Replies will now be in ' + nm));
 });
-$('newc').onclick = () => { if (busy) return; sid = newId(); ls.set('amrkhet_guest', sid); clearPhoto(); welcome(); };
+$('newc').onclick = () => { if (busy) return; hush(); sid = newId(); ls.set('amrkhet_guest', sid); clearPhoto(); welcome(); };
 
 welcome(); paintUI(); upd();
 if (PAUSED) { t.disabled = true; $('pick').disabled = true; $('newc').hidden = true; }
