@@ -130,7 +130,7 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
     <textarea id="t" rows="1" autocomplete="off" aria-label="Question"></textarea>
     <button class="ib send" id="send" aria-label="Send">➤</button>
   </form>
-  <div class="hint"><span class="kb" id="kb"></span> <span id="disc"></span> <button type="button" class="notyou" id="delme" hidden></button></div>
+  <div class="hint"><span class="kb" id="kb"></span> <span id="disc"></span></div>
 </div></div>
 
 <script>
@@ -149,11 +149,12 @@ let lang = okL(ls.get('amrkhet_reply_lang')) ? ls.get('amrkhet_reply_lang') : 'p
 const SIGNUP_HOOK = 'https://bold-pine-391555.hostingersite.com/webhook/amrkhet-farmer-join';
 const DISTRICTS = [['Amritsar','ਅੰਮ੍ਰਿਤਸਰ'],['Barnala','ਬਰਨਾਲਾ'],['Bathinda','ਬਠਿੰਡਾ'],['Faridkot','ਫ਼ਰੀਦਕੋਟ'],['Fatehgarh Sahib','ਫ਼ਤਹਿਗੜ੍ਹ ਸਾਹਿਬ'],['Fazilka','ਫ਼ਾਜ਼ਿਲਕਾ'],['Ferozepur','ਫ਼ਿਰੋਜ਼ਪੁਰ'],['Gurdaspur','ਗੁਰਦਾਸਪੁਰ'],['Hoshiarpur','ਹੁਸ਼ਿਆਰਪੁਰ'],['Jalandhar','ਜਲੰਧਰ'],['Kapurthala','ਕਪੂਰਥਲਾ'],['Ludhiana','ਲੁਧਿਆਣਾ'],['Malerkotla','ਮਾਲੇਰਕੋਟਲਾ'],['Mansa','ਮਾਨਸਾ'],['Moga','ਮੋਗਾ'],['Pathankot','ਪਠਾਨਕੋਟ'],['Patiala','ਪਟਿਆਲਾ'],['Rupnagar','ਰੂਪਨਗਰ'],['SAS Nagar (Mohali)','ਮੋਹਾਲੀ'],['Sangrur','ਸੰਗਰੂਰ'],['SBS Nagar','ਨਵਾਂਸ਼ਹਿਰ'],['Sri Muktsar Sahib','ਸ੍ਰੀ ਮੁਕਤਸਰ ਸਾਹਿਬ'],['Tarn Taran','ਤਰਨ ਤਾਰਨ'],['Other','ਹੋਰ']];
 const SU = {
-  pa: { hiN: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, {n} ਜੀ! 🙏', t: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! 🙏', s: 'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਆਪਣੇ ਬਾਰੇ ਥੋੜ੍ਹਾ ਦੱਸੋ। ਇਹ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਭਰਨਾ ਹੈ।', name: 'ਤੁਹਾਡਾ ਨਾਮ', phone: 'ਮੋਬਾਈਲ ਨੰਬਰ', village: 'ਪਿੰਡ', district: 'ਜ਼ਿਲ੍ਹਾ', pick: 'ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ', go: 'ਸ਼ੁਰੂ ਕਰੋ', saving: 'ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ…', note: 'ਤੁਹਾਡਾ ਨੰਬਰ ਸਿਰਫ਼ AmrKhet ਵਰਤੇਗਾ, ਕਿਸੇ ਨੂੰ ਵੇਚਿਆ ਨਹੀਂ ਜਾਵੇਗਾ।', privacy: 'ਨਿੱਜਤਾ ਨੀਤੀ', bad: 'ਕਿਰਪਾ ਕਰਕੇ ਨਾਮ, 10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ, ਪਿੰਡ ਅਤੇ ਜ਼ਿਲ੍ਹਾ ਭਰੋ।', fail: 'ਨੈੱਟ ਦੀ ਦਿੱਕਤ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', notyou: '{n} ਨਹੀਂ ਹੋ? ਵੇਰਵੇ ਬਦਲੋ', first: 'ਸਵਾਲ ਪੁੱਛਣ ਤੋਂ ਪਹਿਲਾਂ ਉੱਪਰ ਆਪਣੇ ਵੇਰਵੇ ਭਰੋ।' },
-  hi: { hiN: 'सत श्री अकाल, {n} जी! 🙏', t: 'सत श्री अकाल जी! 🙏', s: 'शुरू करने के लिए अपने बारे में थोड़ा बताइए। यह सिर्फ़ एक बार भरना है।', name: 'आपका नाम', phone: 'मोबाइल नंबर', village: 'गाँव', district: 'ज़िला', pick: 'ज़िला चुनें', go: 'शुरू करें', saving: 'सेव हो रहा है…', note: 'आपका नंबर सिर्फ़ AmrKhet इस्तेमाल करेगा, किसी को बेचा नहीं जाएगा।', privacy: 'प्राइवेसी नीति', bad: 'कृपया नाम, 10 अंकों का मोबाइल नंबर, गाँव और ज़िला भरें।', fail: 'नेट की दिक्कत है, फिर से कोशिश करें।', notyou: '{n} नहीं हैं? जानकारी बदलें', first: 'सवाल पूछने से पहले ऊपर अपनी जानकारी भरें।' },
-  en: { hiN: 'Sat Sri Akal, {n} ji! 🙏', t: 'Sat Sri Akal ji! 🙏', s: 'Tell us a little about yourself to start. You only fill this in once.', name: 'Your name', phone: 'Mobile number', village: 'Village', district: 'District', pick: 'Choose district', go: 'Start', saving: 'Saving…', note: 'Only AmrKhet uses your number. We never sell it.', privacy: 'Privacy policy', bad: 'Please fill in your name, a 10-digit mobile number, village and district.', fail: 'Network problem. Please try again.', notyou: 'Not {n}? Change details', first: 'Please fill in your details above before asking.' }
+  pa: { hiN: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ, {n} ਜੀ! 🙏', t: 'ਸਤ ਸ੍ਰੀ ਅਕਾਲ ਜੀ! 🙏', s: 'ਸ਼ੁਰੂ ਕਰਨ ਲਈ ਆਪਣੇ ਬਾਰੇ ਥੋੜ੍ਹਾ ਦੱਸੋ। ਇਹ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਭਰਨਾ ਹੈ। ਇਹ ਪਰਖ ਸਿਰਫ਼ ਸੱਦੇ ਗਏ ਕਿਸਾਨਾਂ ਲਈ ਹੈ।', name: 'ਤੁਹਾਡਾ ਨਾਮ', phone: 'ਮੋਬਾਈਲ ਨੰਬਰ', village: 'ਪਿੰਡ', district: 'ਜ਼ਿਲ੍ਹਾ', pick: 'ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ', code: 'ਪਰਖ ਕੋਡ (ਸੱਦੇ ਵਾਲੇ ਸੁਨੇਹੇ ਵਿੱਚ)', invite: 'AmrKhet ਦੀ ਪਰਖ ਹੁਣ ਸਿਰਫ਼ ਸੱਦੇ ਗਏ ਕਿਸਾਨਾਂ ਲਈ ਹੈ। ਜੇ ਤੁਹਾਨੂੰ ਸੱਦਾ ਮਿਲਿਆ ਹੈ, ਤਾਂ ਉਹੀ ਮੋਬਾਈਲ ਨੰਬਰ ਅਤੇ ਪਰਖ ਕੋਡ ਭਰੋ। ਮਦਦ: 88472 56924', go: 'ਸ਼ੁਰੂ ਕਰੋ', saving: 'ਸੇਵ ਹੋ ਰਿਹਾ ਹੈ…', note: 'ਤੁਹਾਡਾ ਨੰਬਰ ਸਿਰਫ਼ AmrKhet ਵਰਤੇਗਾ, ਕਿਸੇ ਨੂੰ ਵੇਚਿਆ ਨਹੀਂ ਜਾਵੇਗਾ।', privacy: 'ਨਿੱਜਤਾ ਨੀਤੀ', bad: 'ਕਿਰਪਾ ਕਰਕੇ ਨਾਮ, 10 ਅੰਕਾਂ ਦਾ ਮੋਬਾਈਲ ਨੰਬਰ, ਪਿੰਡ, ਜ਼ਿਲ੍ਹਾ ਅਤੇ ਪਰਖ ਕੋਡ ਭਰੋ।', fail: 'ਨੈੱਟ ਦੀ ਦਿੱਕਤ ਹੈ, ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।', notyou: '{n} ਨਹੀਂ ਹੋ? ਵੇਰਵੇ ਬਦਲੋ', first: 'ਸਵਾਲ ਪੁੱਛਣ ਤੋਂ ਪਹਿਲਾਂ ਉੱਪਰ ਆਪਣੇ ਵੇਰਵੇ ਭਰੋ।' },
+  hi: { hiN: 'सत श्री अकाल, {n} जी! 🙏', t: 'सत श्री अकाल जी! 🙏', s: 'शुरू करने के लिए अपने बारे में थोड़ा बताइए। यह सिर्फ़ एक बार भरना है। यह ट्रायल सिर्फ़ बुलाए गए किसानों के लिए है।', name: 'आपका नाम', phone: 'मोबाइल नंबर', village: 'गाँव', district: 'ज़िला', pick: 'ज़िला चुनें', code: 'ट्रायल कोड (बुलावे वाले संदेश में)', invite: 'AmrKhet का ट्रायल अभी सिर्फ़ बुलाए गए किसानों के लिए है। अगर आपको बुलाया गया है, तो वही मोबाइल नंबर और ट्रायल कोड भरें। मदद: 88472 56924', go: 'शुरू करें', saving: 'सेव हो रहा है…', note: 'आपका नंबर सिर्फ़ AmrKhet इस्तेमाल करेगा, किसी को बेचा नहीं जाएगा।', privacy: 'प्राइवेसी नीति', bad: 'कृपया नाम, 10 अंकों का मोबाइल नंबर, गाँव, ज़िला और ट्रायल कोड भरें।', fail: 'नेट की दिक्कत है, फिर से कोशिश करें।', notyou: '{n} नहीं हैं? जानकारी बदलें', first: 'सवाल पूछने से पहले ऊपर अपनी जानकारी भरें।' },
+  en: { hiN: 'Sat Sri Akal, {n} ji! 🙏', t: 'Sat Sri Akal ji! 🙏', s: 'Tell us a little about yourself to start. You only fill this in once. This trial is only for invited farmers.', name: 'Your name', phone: 'Mobile number', village: 'Village', district: 'District', pick: 'Choose district', code: 'Trial code (in your invitation message)', invite: 'The AmrKhet trial is only for invited farmers right now. If you were invited, enter the same mobile number and your trial code. Help: 88472 56924', go: 'Start', saving: 'Saving…', note: 'Only AmrKhet uses your number. We never sell it.', privacy: 'Privacy policy', bad: 'Please fill in your name, a 10-digit mobile number, village, district and trial code.', fail: 'Network problem. Please try again.', notyou: 'Not {n}? Change details', first: 'Please fill in your details above before asking.' }
 };
 const S = () => SU[lang] || SU.en;
+const trialCode = (location.hash.match(/^#([A-Za-z0-9-]{6,20})$/) || [])[1] || '';   // invitation link: ask.html#CODE fills the code in
 let user = null; try { user = JSON.parse(ls.get('amrkhet_user') || 'null'); } catch (e) { user = null; }
 if (!user || !user.name || !user.token) user = null;   // no farmer pass yet: show the sign-up form once
 function renderSignup(box) {
@@ -163,18 +164,20 @@ function renderSignup(box) {
     + '<label>' + esc(L.phone) + '<input id="su-phone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="14" placeholder="98XXXXXXXX" required></label>'
     + '<label>' + esc(L.village) + '<input id="su-village" maxlength="60" required></label>'
     + '<label>' + esc(L.district) + '<select id="su-district" required><option value="">' + esc(L.pick) + '</option>' + DISTRICTS.map(([e, p]) => '<option value="' + e + '">' + p + ' · ' + e + '</option>').join('') + '</select></label>'
+    + '<label>' + esc(L.code) + '<input id="su-code" autocomplete="off" autocapitalize="characters" maxlength="20" value="' + esc(trialCode) + '" required></label>'
     + '<p class="su-err" id="su-err" role="alert"></p><button type="submit" class="su-go" id="su-go">' + esc(L.go) + '</button>'
     + '<p class="su-note">' + esc(L.note) + ' <a href="privacy.html" target="_blank" rel="noopener">' + esc(L.privacy) + '</a></p></form>';
   const f = box.querySelector('#su');
   f.onsubmit = async ev => {
     ev.preventDefault();
-    const name = $('su-name').value.trim(), phone = $('su-phone').value.replace(/\D/g, '').slice(-10), village = $('su-village').value.trim(), district = $('su-district').value;
+    const name = $('su-name').value.trim(), phone = $('su-phone').value.replace(/\D/g, '').slice(-10), village = $('su-village').value.trim(), district = $('su-district').value, code = $('su-code').value.trim();
     const err = $('su-err'), go = $('su-go');
-    if (name.length < 2 || !/^[6-9]\d{9}$/.test(phone) || village.length < 2 || !district) { err.textContent = S().bad; return; }
+    if (name.length < 2 || !/^[6-9]\d{9}$/.test(phone) || village.length < 2 || !district || code.length < 6) { err.textContent = S().bad; return; }
     err.textContent = ''; go.disabled = true; go.textContent = S().saving;
     try {
-      const fd = new FormData(); fd.append('name', name); fd.append('phone', phone); fd.append('village', village); fd.append('district', district); fd.append('lang', lang);
+      const fd = new FormData(); fd.append('name', name); fd.append('phone', phone); fd.append('village', village); fd.append('district', district); fd.append('lang', lang); fd.append('code', code);
       const r = await fetch(SIGNUP_HOOK, { method: 'POST', body: fd }); const j = await r.json();
+      if (j.code === 'invite') { err.textContent = S().invite; go.disabled = false; go.textContent = S().go; return; }
       if (!j.ok || !j.token) throw new Error('bad');
       user = { name, village, district, token: j.token }; ls.set('amrkhet_user', JSON.stringify(user));
       welcome(); setTimeout(() => t.focus(), 50);
@@ -237,11 +240,7 @@ function renderPaused(box) {
   box.innerHTML = '<h1>' + esc(L.t) + '</h1><p>' + esc(L.p) + '</p><p>' + esc(L.u) + '</p><p><a href="./" style="font-weight:600">' + esc(L.back) + '</a></p>';
 }
 
-const DEL = { pa: ['ਮੇਰਾ ਡਾਟਾ ਮਿਟਾਓ', 'ਕੀ ਤੁਸੀਂ ਸੱਚਮੁੱਚ ਆਪਣਾ AmrKhet ਡਾਟਾ ਮਿਟਾਉਣਾ ਚਾਹੁੰਦੇ ਹੋ?'], hi: ['मेरा डेटा मिटाएँ', 'क्या आप सच में अपना AmrKhet डेटा मिटाना चाहते हैं?'], en: ['Delete my data', 'Do you really want to delete your AmrKhet data?'] };
-function paintDel() { const b = $('delme'); b.textContent = DEL[lang][0]; b.hidden = !user || PAUSED; }
-$('delme').onclick = () => { if (!busy && user && confirm(DEL[lang][1])) { clearPhoto(); ask('DELETE MY DATA'); } };
 function paintUI() {
-  paintDel();
   const L = U();
   document.documentElement.lang = lang; document.querySelectorAll('#rlsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === lang));
   t.placeholder = L.ph; $('kb').textContent = L.kb; $('disc').textContent = L.disc; $('stt').textContent = L.online; $('newl').textContent = L.newc;
@@ -258,7 +257,7 @@ function renderWelcome(box) {
   box.querySelectorAll('.q').forEach(b => b.onclick = () => ask(b.dataset.q));
   const ny = box.querySelector('#notyou'); if (ny) ny.onclick = () => { renderSignup(box); const u = user || {}; $('su-name').value = u.name || ''; $('su-village').value = u.village || ''; $('su-district').value = u.district || ''; };
 }
-function welcome() { paintDel(); wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
+function welcome() { wrap.innerHTML = ''; const w = document.createElement('section'); w.className = 'welcome'; w.id = 'welcome'; wrap.appendChild(w); if (PAUSED) renderPaused(w); else if (user) renderWelcome(w); else renderSignup(w); }
 
 function bubble(who, html, withMeta) {
   const r = document.createElement('div'); r.className = 'row ' + who;
@@ -341,8 +340,8 @@ async function ask(text) {
     const j = await r.json(), out = j.output || j.text || '';
     wr.remove();
     if (j.token && user) { user.token = j.token; ls.set('amrkhet_user', JSON.stringify(user)); }   // pass renewed: no second sign-up
-    if (j.code === 'signup') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
-    else { bubble('bot', fmt(out), true); if (!j.code) chips(out); if (j.code === 'deleted') { user = null; ls.set('amrkhet_user', ''); sid = newId(); ls.set('amrkhet_guest', sid); paintDel(); } }
+    if (j.code === 'signup' || j.code === 'invite') { user = null; ls.set('amrkhet_user', ''); welcome(); t.value = text; grow(); const er = $('su-err'); if (er) er.textContent = out; }
+    else { bubble('bot', fmt(out), true); if (!j.code) chips(out); }
   } catch (e) { wr.remove(); bubble('bot', esc(L.err), true); }
   clearInterval(tick); $('stt').textContent = L.online;
   busy = false; upd(); if (fine) t.focus();
