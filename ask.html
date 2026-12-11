@@ -117,6 +117,8 @@ form#f:focus-within{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(62,142,90
 .ib-t{font-weight:700;margin:0 0 6px}.ib-d{font:inherit;font-size:16px;padding:7px 10px;border:1.5px solid var(--straw);border-radius:10px;background:#fff;color:var(--ink);max-width:100%;margin-bottom:8px}
 .ib-r{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:8px 0;border-top:1px solid var(--straw)}.ib-r b{font-weight:700}.ib-r span:nth-child(even){text-align:right}.ib-r small{color:#55604f;font-size:13px}.ib-r small:nth-child(even){text-align:right}
 .ib-r a,.row.bot .m a{color:var(--leaf);font-weight:600;overflow-wrap:anywhere}.ib-n{font-size:12.5px;color:#55604f;margin:8px 0 0}.ib-b summary{cursor:pointer;color:var(--leaf);font-weight:600;padding:8px 0}
+.wx-d{display:grid;grid-template-columns:38px 1fr auto;gap:0 8px;align-items:center;padding:9px 0;border-top:1px solid var(--straw)}.wx-i{font-size:27px;line-height:1}.wx-n{line-height:1.3}.wx-d small{color:#55604f;font-size:13px}.wx-t{white-space:nowrap;text-align:right}.wx-t b{font-size:21px}.wx-t small{font-size:16px;margin-left:4px}
+.wx-x{grid-column:2/4;display:flex;flex-wrap:wrap;gap:0 14px;font-size:13.5px;color:#3d463a}.wx-w{color:#0b5a8a;font-weight:700}.wx-o{color:#8a4b00}.wx-c a{color:var(--leaf);font-weight:600}.ib-x .wx-d:first-child{border-top:0}
 .caps li{background:none!important;padding:0 10px 0 0!important;font-size:13.5px!important;color:#55604f!important;border-radius:0!important}
 .tabs{flex-wrap:wrap!important;overflow:visible!important}
 .rlsw button{min-width:0}
@@ -291,23 +293,17 @@ function renderPaused(box) {
 
 // --- Weather, mandi prices, subsidies: no AI, no question used. Texts come from n8n tables. ---
 const INFO_HOOK = 'https://bold-pine-391555.hostingersite.com/webhook/amrkhet-info';
-const INFO_ON = ['subsidy'];   // add 'weather' and 'mandi' here when their data is live
+const INFO_ON = ['weather', 'subsidy'];   // add 'mandi' here when its data is live
 const IN = {
-  pa: { weather: '🌦️ ਮੌਸਮ', mandi: '💰 ਮੰਡੀ ਭਾਅ', subsidy: '🏛️ ਸਬਸਿਡੀਆਂ', pick: 'ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ', load: 'ਖੋਲ੍ਹ ਰਹੇ ਹਾਂ…', fail: 'ਹੁਣ ਇਹ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਦੇਖੋ।', nowx: 'ਹੁਣ ਮੌਸਮ ਦੀ ਤਾਜ਼ਾ ਜਾਣਕਾਰੀ ਨਹੀਂ ਹੈ।', nomd: 'ਇਸ ਜ਼ਿਲ੍ਹੇ ਦੇ ਪਿਛਲੇ 7 ਦਿਨਾਂ ਦੇ ਭਾਅ ਨਹੀਂ ਮਿਲੇ।', nosb: 'ਹੁਣ ਸਾਡੀ ਸੂਚੀ ਵਿੱਚ ਕੋਈ ਖੁੱਲ੍ਹੀ ਸਬਸਿਡੀ ਨਹੀਂ ਹੈ। ਆਪਣੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਤੋਂ ਪੁੱਛੋ।', rain: 'ਮੀਂਹ', wind: 'ਹਵਾ', qtl: '₹ ਪ੍ਰਤੀ ਕੁਇੰਟਲ', usual: 'ਆਮ ਭਾਅ', more: 'ਹੋਰ ਭਾਅ ਦੇਖੋ', wxn: 'ਅੰਦਾਜ਼ਾ ਹੈ, ਬਦਲ ਸਕਦਾ ਹੈ। ਸਰੋਤ: Open-Meteo', mdn: 'ਭਾਅ ਮੰਡੀ ਅਤੇ ਕੁਆਲਿਟੀ ਨਾਲ ਬਦਲਦੇ ਹਨ। ਸਰੋਤ: Agmarknet (data.gov.in)', last: 'ਆਖ਼ਰੀ ਤਾਰੀਖ਼', askd: 'ਆਖ਼ਰੀ ਤਾਰੀਖ਼ ਸਰਕਾਰੀ ਵੈੱਬਸਾਈਟ ਤੇ ਨਹੀਂ ਲਿਖੀ', moresb: 'ਹੋਰ ਸਕੀਮਾਂ', chk: 'ਅਸੀਂ ਆਖ਼ਰੀ ਵਾਰ ਦੇਖਿਆ', site: 'ਸਰਕਾਰੀ ਵੈੱਬਸਾਈਟ', sbn: 'ਅਰਜ਼ੀ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਤੋਂ ਪੱਕਾ ਕਰੋ।', sky: ['ਸਾਫ਼', 'ਬੱਦਲ', 'ਧੁੰਦ', 'ਮੀਂਹ', 'ਗਰਜ ਨਾਲ ਮੀਂਹ'], day: ['ਅੱਜ', 'ਕੱਲ੍ਹ'], mon: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'], wd: ['ਐਤਵਾਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨੀਵਾਰ'] },
-  hi: { weather: '🌦️ मौसम', mandi: '💰 मंडी भाव', subsidy: '🏛️ सब्सिडी', pick: 'ज़िला चुनें', load: 'खोल रहे हैं…', fail: 'अभी यह जानकारी नहीं मिल सकी। कुछ देर बाद देखें।', nowx: 'अभी मौसम की ताज़ा जानकारी नहीं है।', nomd: 'इस ज़िले के पिछले 7 दिनों के भाव नहीं मिले।', nosb: 'अभी हमारी सूची में कोई खुली सब्सिडी नहीं है। अपने कृषि कार्यालय से पूछें।', rain: 'बारिश', wind: 'हवा', qtl: '₹ प्रति क्विंटल', usual: 'आम भाव', more: 'और भाव देखें', wxn: 'अनुमान है, बदल सकता है। स्रोत: Open-Meteo', mdn: 'भाव मंडी और क्वालिटी से बदलते हैं। स्रोत: Agmarknet (data.gov.in)', last: 'आख़िरी तारीख़', askd: 'आख़िरी तारीख़ सरकारी वेबसाइट पर नहीं लिखी', moresb: 'और स्कीमें', chk: 'हमने आख़िरी बार देखा', site: 'सरकारी वेबसाइट', sbn: 'आवेदन से पहले अपने कृषि कार्यालय से पक्का कर लें।', sky: ['साफ़', 'बादल', 'कोहरा', 'बारिश', 'गरज के साथ बारिश'], day: ['आज', 'कल'], mon: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'], wd: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] },
-  en: { weather: '🌦️ Weather', mandi: '💰 Mandi prices', subsidy: '🏛️ Subsidies', pick: 'Choose district', load: 'Opening…', fail: 'We could not get this just now. Please look again later.', nowx: 'There is no fresh forecast right now.', nomd: 'No prices from the last 7 days for this district.', nosb: 'There is no open subsidy on our list right now. Please ask your agriculture office.', rain: 'Rain', wind: 'Wind', qtl: '₹ per quintal', usual: 'usual price', more: 'More prices', wxn: 'A forecast can change. Source: Open-Meteo', mdn: 'Prices differ by mandi and quality. Source: Agmarknet (data.gov.in)', last: 'Last date', askd: 'The official website gives no last date', moresb: 'More schemes', chk: 'We last checked', site: 'Official website', sbn: 'Confirm with your agriculture office before you apply.', sky: ['Clear', 'Cloudy', 'Fog', 'Rain', 'Thunderstorm'], day: ['Today', 'Tomorrow'], mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] }
+  pa: { weather: '🌦️ ਮੌਸਮ', mandi: '💰 ਮੰਡੀ ਭਾਅ', subsidy: '🏛️ ਸਬਸਿਡੀਆਂ', pick: 'ਜ਼ਿਲ੍ਹਾ ਚੁਣੋ', load: 'ਖੋਲ੍ਹ ਰਹੇ ਹਾਂ…', fail: 'ਹੁਣ ਇਹ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਦੇਖੋ।', nowx: 'ਹੁਣ ਮੌਸਮ ਦੀ ਤਾਜ਼ਾ ਜਾਣਕਾਰੀ ਨਹੀਂ ਹੈ।', nomd: 'ਇਸ ਜ਼ਿਲ੍ਹੇ ਦੇ ਪਿਛਲੇ 7 ਦਿਨਾਂ ਦੇ ਭਾਅ ਨਹੀਂ ਮਿਲੇ।', nosb: 'ਹੁਣ ਸਾਡੀ ਸੂਚੀ ਵਿੱਚ ਕੋਈ ਖੁੱਲ੍ਹੀ ਸਬਸਿਡੀ ਨਹੀਂ ਹੈ। ਆਪਣੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਤੋਂ ਪੁੱਛੋ।', rain: 'ਮੀਂਹ', wind: 'ਹਵਾ', qtl: '₹ ਪ੍ਰਤੀ ਕੁਇੰਟਲ', usual: 'ਆਮ ਭਾਅ', more: 'ਹੋਰ ਭਾਅ ਦੇਖੋ', mdn: 'ਭਾਅ ਮੰਡੀ ਅਤੇ ਕੁਆਲਿਟੀ ਨਾਲ ਬਦਲਦੇ ਹਨ। ਸਰੋਤ: Agmarknet (data.gov.in)', last: 'ਆਖ਼ਰੀ ਤਾਰੀਖ਼', askd: 'ਆਖ਼ਰੀ ਤਾਰੀਖ਼ ਸਰਕਾਰੀ ਵੈੱਬਸਾਈਟ ਤੇ ਨਹੀਂ ਲਿਖੀ', moresb: 'ਹੋਰ ਸਕੀਮਾਂ', chk: 'ਅਸੀਂ ਆਖ਼ਰੀ ਵਾਰ ਦੇਖਿਆ', site: 'ਸਰਕਾਰੀ ਵੈੱਬਸਾਈਟ', sbn: 'ਅਰਜ਼ੀ ਦੇਣ ਤੋਂ ਪਹਿਲਾਂ ਆਪਣੇ ਖੇਤੀਬਾੜੀ ਦਫ਼ਤਰ ਤੋਂ ਪੱਕਾ ਕਰੋ।', sky: ['ਸਾਫ਼', 'ਬੱਦਲ', 'ਧੁੰਦ', 'ਮੀਂਹ', 'ਗਰਜ ਨਾਲ ਮੀਂਹ'], day: ['ਅੱਜ', 'ਕੱਲ੍ਹ'], mon: ['ਜਨਵਰੀ', 'ਫ਼ਰਵਰੀ', 'ਮਾਰਚ', 'ਅਪ੍ਰੈਲ', 'ਮਈ', 'ਜੂਨ', 'ਜੁਲਾਈ', 'ਅਗਸਤ', 'ਸਤੰਬਰ', 'ਅਕਤੂਬਰ', 'ਨਵੰਬਰ', 'ਦਸੰਬਰ'], wd: ['ਐਤਵਾਰ', 'ਸੋਮਵਾਰ', 'ਮੰਗਲਵਾਰ', 'ਬੁੱਧਵਾਰ', 'ਵੀਰਵਾਰ', 'ਸ਼ੁੱਕਰਵਾਰ', 'ਸ਼ਨੀਵਾਰ'] },
+  hi: { weather: '🌦️ मौसम', mandi: '💰 मंडी भाव', subsidy: '🏛️ सब्सिडी', pick: 'ज़िला चुनें', load: 'खोल रहे हैं…', fail: 'अभी यह जानकारी नहीं मिल सकी। कुछ देर बाद देखें।', nowx: 'अभी मौसम की ताज़ा जानकारी नहीं है।', nomd: 'इस ज़िले के पिछले 7 दिनों के भाव नहीं मिले।', nosb: 'अभी हमारी सूची में कोई खुली सब्सिडी नहीं है। अपने कृषि कार्यालय से पूछें।', rain: 'बारिश', wind: 'हवा', qtl: '₹ प्रति क्विंटल', usual: 'आम भाव', more: 'और भाव देखें', mdn: 'भाव मंडी और क्वालिटी से बदलते हैं। स्रोत: Agmarknet (data.gov.in)', last: 'आख़िरी तारीख़', askd: 'आख़िरी तारीख़ सरकारी वेबसाइट पर नहीं लिखी', moresb: 'और स्कीमें', chk: 'हमने आख़िरी बार देखा', site: 'सरकारी वेबसाइट', sbn: 'आवेदन से पहले अपने कृषि कार्यालय से पक्का कर लें।', sky: ['साफ़', 'बादल', 'कोहरा', 'बारिश', 'गरज के साथ बारिश'], day: ['आज', 'कल'], mon: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'], wd: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'] },
+  en: { weather: '🌦️ Weather', mandi: '💰 Mandi prices', subsidy: '🏛️ Subsidies', pick: 'Choose district', load: 'Opening…', fail: 'We could not get this just now. Please look again later.', nowx: 'There is no fresh forecast right now.', nomd: 'No prices from the last 7 days for this district.', nosb: 'There is no open subsidy on our list right now. Please ask your agriculture office.', rain: 'Rain', wind: 'Wind', qtl: '₹ per quintal', usual: 'usual price', more: 'More prices', mdn: 'Prices differ by mandi and quality. Source: Agmarknet (data.gov.in)', last: 'Last date', askd: 'The official website gives no last date', moresb: 'More schemes', chk: 'We last checked', site: 'Official website', sbn: 'Confirm with your agriculture office before you apply.', sky: ['Clear', 'Cloudy', 'Fog', 'Rain', 'Thunderstorm'], day: ['Today', 'Tomorrow'], mon: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], wd: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] }
 };
 const CROP = [[/^wheat/i, 'ਕਣਕ', 'गेहूँ'], [/basmati/i, 'ਬਾਸਮਤੀ', 'बासमती'], [/^paddy/i, 'ਝੋਨਾ', 'धान'], [/^rice/i, 'ਚੌਲ', 'चावल'], [/^maize/i, 'ਮੱਕੀ', 'मक्का'], [/^cotton/i, 'ਕਪਾਹ', 'कपास'], [/^mustard/i, 'ਸਰ੍ਹੋਂ', 'सरसों'], [/^potato/i, 'ਆਲੂ', 'आलू'], [/^kinnow/i, 'ਕਿੰਨੂ', 'किन्नू'], [/^onion(?! green)/i, 'ਪਿਆਜ਼', 'प्याज़'], [/^tomato/i, 'ਟਮਾਟਰ', 'टमाटर'], [/^(green )?peas/i, 'ਮਟਰ', 'मटर'], [/^cauliflower/i, 'ਗੋਭੀ', 'फूलगोभी'], [/^cabbage/i, 'ਬੰਦ ਗੋਭੀ', 'पत्तागोभी'], [/^carrot/i, 'ਗਾਜਰ', 'गाजर'], [/^brinjal/i, 'ਬੈਂਗਣ', 'बैंगन'], [/^bhindi/i, 'ਭਿੰਡੀ', 'भिंडी'], [/^garlic/i, 'ਲਸਣ', 'लहसुन'], [/^green chil/i, 'ਹਰੀ ਮਿਰਚ', 'हरी मिर्च'], [/^spinach/i, 'ਪਾਲਕ', 'पालक'], [/^radish|^raddish/i, 'ਮੂਲੀ', 'मूली'], [/^guava/i, 'ਅਮਰੂਦ', 'अमरूद']];
 const crop = c => { const k = CROP.find(x => x[0].test(c)); return k && lang !== 'en' ? k[lang === 'pa' ? 1 : 2] : c; };
 const dm = d => { const x = String(d).split('-'); return Number(x[2]) + ' ' + (IN[lang].mon[x[1] - 1] || ''); };   // own names: many phones have no Punjabi dates
-const sky = c => c <= 1 ? 0 : c <= 3 ? 1 : c <= 48 ? 2 : c >= 95 ? 4 : 3, SKY = ['☀️', '⛅', '🌫️', '🌧️', '⛈️'];
 function infoHtml(kind, j) {
   const I = IN[lang], row = (a, b, c, d) => '<div class="ib-r"><span>' + a + '</span><span>' + b + '</span><small>' + c + '</small><small>' + d + '</small></div>', no = s => '<p>' + esc(s) + '</p>', foot = s => '<p class="ib-n">' + esc(s) + '</p>';
-  if (kind === 'weather') {
-    if (!j.ok) return no(I.nowx);
-    const today = new Date(Date.now() + 19800000).toISOString().slice(0, 10), gap = d => Math.round((Date.parse(d) - Date.parse(today)) / 86400000);
-    return j.days.map(x => { const k = sky(x.code); return row('<b>' + esc(I.day[gap(x.d)] || I.wd[new Date(x.d + 'T00:00:00Z').getUTCDay()]) + '</b> ' + esc(dm(x.d)), SKY[k] + ' <b>' + Math.round(x.max) + '°</b> / ' + Math.round(x.min) + '°', esc(I.sky[k]) + (x.prob >= 20 || x.rain >= 1 ? (k === 3 ? ' ' : ' · ' + esc(I.rain) + ' ') + Math.round(x.prob) + '%' + (x.rain >= 1 ? ' (' + Math.round(x.rain) + ' mm)' : '') : ''), esc(I.wind) + ' ' + Math.round(x.wind) + ' km/h'); }).join('') + foot(I.wxn);
-  }
   if (kind === 'mandi') {
     if (!j.ok) return no(I.nomd);
     const rank = c => { const i = CROP.findIndex(x => x[0].test(c)); return i < 0 ? 99 : i; }, n = v => '₹' + Number(v).toLocaleString('en-IN');
@@ -320,6 +316,7 @@ function infoHtml(kind, j) {
 }
 async function info(kind) {
   if (busy || !user || PAUSED) return;
+  if (kind === 'weather') return weather();
   const I = IN[lang], w = $('welcome'); if (w) w.remove();
   const m = bubble('bot', '<p class="ib-t">' + esc(I[kind]) + '</p>' + (kind === 'subsidy' ? '' : '<select class="ib-d" aria-label="' + esc(I.pick) + '"><option value="">' + esc(I.pick) + '</option>' + DISTRICTS.filter(x => x[0] !== 'Other').map(([e, p]) => '<option value="' + e + '">' + esc(lang === 'pa' ? p : e) + '</option>').join('') + '</select>') + '<div class="ib-x"></div>').querySelector('.m');
   const box = m.querySelector('.ib-x'), sel = m.querySelector('select'); let turn = 0;
@@ -332,9 +329,59 @@ async function info(kind) {
   if (sel) { sel.value = user.district || ''; if (sel.selectedIndex < 0) sel.value = ''; sel.onchange = load; }
   await load(); m.parentNode.scrollIntoView({ block: 'start' });
 }
+// --- Weather card. MET Norway is asked only by n8n; phones read our own small saved copy and keep it for next time. ---
+const WX_HOOK = 'https://bold-pine-391555.hostingersite.com/webhook/amrkhet-weather';
+const WX = {
+  pa: { pick: 'ਆਪਣੀ ਤਹਿਸੀਲ ਚੁਣੋ', only: 'ਹੁਣ ਸਿਰਫ਼ ਗੁਰਦਾਸਪੁਰ ਜ਼ਿਲ੍ਹੇ ਲਈ', max: 'ਵੱਧ ਤੋਂ ਵੱਧ', min: 'ਘੱਟ ਤੋਂ ਘੱਟ', rain: ['ਮੀਂਹ ਨਹੀਂ', 'ਹਲਕਾ ਮੀਂਹ', 'ਦਰਮਿਆਨਾ ਮੀਂਹ', 'ਭਾਰੀ ਮੀਂਹ'], wind: 'ਹਵਾ', upd: 'ਅੱਪਡੇਟ', old: 'ਇਹ ਜਾਣਕਾਰੀ ਪੁਰਾਣੀ ਹੋ ਸਕਦੀ ਹੈ।', fail: 'ਹੁਣ ਮੌਸਮ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਦੇਖੋ।', sky: { sun: 'ਸਾਫ਼', cloud: 'ਬੱਦਲ', fog: 'ਧੁੰਦ', rain: 'ਮੀਂਹ', storm: 'ਗਰਜ ਨਾਲ ਮੀਂਹ' } },
+  hi: { pick: 'अपनी तहसील चुनें', only: 'अभी सिर्फ़ गुरदासपुर ज़िले के लिए', max: 'अधिकतम', min: 'न्यूनतम', rain: ['बारिश नहीं', 'हल्की बारिश', 'मध्यम बारिश', 'भारी बारिश'], wind: 'हवा', upd: 'अपडेट', old: 'यह जानकारी पुरानी हो सकती है।', fail: 'अभी मौसम की जानकारी नहीं मिल सकी। कुछ देर बाद देखें।', sky: { sun: 'साफ़', cloud: 'बादल', fog: 'कोहरा', rain: 'बारिश', storm: 'गरज के साथ बारिश' } },
+  en: { pick: 'Choose your tehsil', only: 'For now, only Gurdaspur district', max: 'Highest', min: 'Lowest', rain: ['No rain', 'Light rain', 'Moderate rain', 'Heavy rain'], wind: 'Wind', upd: 'Updated at', old: 'This may be outdated.', fail: 'We could not get the weather just now. Please look again later.', sky: { sun: 'Clear', cloud: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Thunderstorm' } }
+};
+const WXI = { sun: '☀️', cloud: '⛅', fog: '🌫️', rain: '🌧️', storm: '⛈️' };
+const wxKeep = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
+let wxDraw = null;
+async function wxGet(q) {
+  const c = new AbortController(), tm = setTimeout(() => c.abort(), 15000);
+  try { const r = await fetch(WX_HOOK + q, { signal: c.signal }); if (r.status === 400) return { gone: true }; const j = await r.json(); if (!r.ok || !j.ok) throw 0; return j; } finally { clearTimeout(tm); }
+}
+function wxHtml(j) {
+  const I = IN[lang], X = WX[lang], today = new Date(Date.now() + 19800000).toISOString().slice(0, 10), gap = d => Math.round((Date.parse(d) - Date.parse(today)) / 86400000);
+  const n = v => Math.round(Number(v)), days = (j.days || []).filter(x => x.d >= today).slice(0, 5); if (!days.length) return '';
+  const rows = days.map(x => {
+    const mm = Number(x.rain) || 0, r = mm < .5 ? 0 : mm < 15.6 ? 1 : mm < 64.5 ? 2 : 3, k = r && !/^(rain|storm)$/.test(x.icon) ? 'rain' : WXI[x.icon] ? x.icon : 'cloud';
+    return '<div class="wx-d"><span class="wx-i" aria-hidden="true">' + WXI[k] + '</span><span class="wx-n"><b>' + esc(I.day[gap(x.d)] || I.wd[new Date(x.d + 'T00:00:00Z').getUTCDay()]) + '</b> <small>' + esc(dm(x.d)) + '</small><br><small>' + esc(X.sky[k]) + '</small></span>'
+      + '<span class="wx-t"><b aria-label="' + esc(X.max) + '">' + n(x.max) + '°</b> <small aria-label="' + esc(X.min) + '">' + n(x.min) + '°</small></span><span class="wx-x"><span' + (r ? ' class="wx-w"' : '') + '>💧 ' + esc(X.rain[r]) + (r ? ' · ' + (Math.round(mm * 10) / 10) + ' mm' : '') + '</span><span>💨 ' + esc(X.wind) + ' ' + n(x.wind) + ' km/h</span></span></div>';
+  }).join('');
+  const f = new Date(Date.parse(j.fetched_at) + 19800000), h = f.getUTCHours(), old = !(Date.now() - Date.parse(j.fetched_at) < 12 * 3600000);
+  const at = isNaN(f) ? '' : dm(f.toISOString().slice(0, 10)) + ', ' + (h % 12 || 12) + ':' + String(f.getUTCMinutes()).padStart(2, '0') + (h < 12 ? ' AM' : ' PM');
+  return rows + '<p class="ib-n">' + (at ? esc(X.upd + (lang === 'en' ? ' ' : ': ') + at) : '') + (old ? '<br><b class="wx-o">⚠️ ' + esc(X.old) + '</b>' : '') + '</p>';
+}
+async function weather() {
+  const w = $('welcome'); if (w) w.remove();
+  const m = bubble('bot', '<p class="ib-t"></p><select class="ib-d"></select><p class="ib-n wx-s"></p><div class="ib-x"></div><p class="ib-n wx-c" lang="en">Weather data: <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Translated and summarised by AmrKhet.</p>');
+  const sel = m.querySelector('select'), box = m.querySelector('.ib-x'); let places = wxKeep('amrkhet_wx_places'), id = ls.get('amrkhet_wx_tehsil') || '', state = '', turn = 0;
+  if (!Array.isArray(places)) places = [];
+  const draw = () => {
+    const I = IN[lang], X = WX[lang]; m.querySelector('.ib-t').textContent = I.weather; m.querySelector('.wx-s').textContent = X.only; sel.setAttribute('aria-label', X.pick);
+    sel.innerHTML = '<option value="">' + esc(X.pick) + '</option>' + places.map(p => '<option value="' + esc(p.id) + '">' + esc(p[lang] || p.en) + '</option>').join(''); sel.value = id; if (sel.selectedIndex < 0) sel.value = '';
+    const got = id && wxKeep('amrkhet_wx_' + id), h = got ? wxHtml(got) : '';
+    box.innerHTML = h || (state === 'fail' ? '<p>' + esc(X.fail) + '</p>' : state === 'load' ? '<p>' + esc(I.load) + '</p>' : '');
+  };
+  const load = async () => {
+    const my = ++turn; if (!id) { state = ''; draw(); return; }
+    state = 'load'; draw();
+    try { const j = await wxGet('?t=' + encodeURIComponent(id)); if (my !== turn) return; if (j.gone) { id = ''; ls.set('amrkhet_wx_tehsil', ''); ls.set('amrkhet_wx_places_at', '0'); state = 'fail'; } else { ls.set('amrkhet_wx_' + id, JSON.stringify({ days: j.days, fetched_at: j.fetched_at })); state = ''; if (!wxKeep('amrkhet_wx_' + id)) { box.innerHTML = wxHtml(j); return; } } } catch (e) { if (my !== turn) return; state = 'fail'; }
+    draw();
+  };
+  sel.onchange = () => { id = sel.value; ls.set('amrkhet_wx_tehsil', id); load(); };
+  wxDraw = draw; state = places.length ? '' : 'load'; draw(); m.parentNode.scrollIntoView({ block: 'start' });
+  if (!places.length || !(Date.now() - Number(ls.get('amrkhet_wx_places_at')) < 86400000)) {
+    try { const j = await wxGet(''); if (Array.isArray(j.places)) { places = j.places; ls.set('amrkhet_wx_places', JSON.stringify(places)); ls.set('amrkhet_wx_places_at', String(Date.now())); if (id && !places.some(p => p.id === id)) { id = ''; ls.set('amrkhet_wx_tehsil', ''); } } } catch (e) { if (!places.length) { state = 'fail'; draw(); return; } }
+  }
+  await load();
+}
 function paintInfo() { const b = $('info'); b.hidden = !user || PAUSED; b.innerHTML = INFO_ON.map(k => '<button type="button" data-k="' + k + '">' + esc(IN[lang][k]) + '</button>').join(''); b.querySelectorAll('button').forEach(x => x.onclick = () => info(x.dataset.k)); }
 function paintUI() {
-  const L = U(); paintInfo();
+  const L = U(); paintInfo(); if (wxDraw) wxDraw();
   document.documentElement.lang = lang; document.querySelectorAll('#rlsw button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === lang));
   t.placeholder = L.ph; $('kb').textContent = L.kb; $('disc').textContent = L.disc; $('stt').textContent = L.online; $('newl').textContent = L.newc;
   const w = $('welcome'); if (w) (PAUSED ? renderPaused(w) : user ? renderWelcome(w) : renderSignup(w));
