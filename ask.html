@@ -340,10 +340,12 @@ async function info(kind) {
 // --- Weather card. MET Norway is asked only by n8n; phones read our own small saved copy and keep it for next time. ---
 const WX_HOOK = 'https://bold-pine-391555.hostingersite.com/webhook/amrkhet-weather';
 const WX = {
-  pa: { pick: 'ਆਪਣੀ ਤਹਿਸੀਲ ਚੁਣੋ', only: 'ਹੁਣ ਸਿਰਫ਼ ਗੁਰਦਾਸਪੁਰ ਜ਼ਿਲ੍ਹੇ ਲਈ', max: 'ਵੱਧ ਤੋਂ ਵੱਧ', min: 'ਘੱਟ ਤੋਂ ਘੱਟ', rain: ['ਮੀਂਹ ਨਹੀਂ', 'ਹਲਕਾ ਮੀਂਹ', 'ਦਰਮਿਆਨਾ ਮੀਂਹ', 'ਭਾਰੀ ਮੀਂਹ'], wind: 'ਹਵਾ', upd: 'ਅੱਪਡੇਟ', old: 'ਇਹ ਜਾਣਕਾਰੀ ਪੁਰਾਣੀ ਹੋ ਸਕਦੀ ਹੈ।', fail: 'ਹੁਣ ਮੌਸਮ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਦੇਖੋ।', sky: { sun: 'ਸਾਫ਼', cloud: 'ਬੱਦਲ', fog: 'ਧੁੰਦ', rain: 'ਮੀਂਹ', storm: 'ਗਰਜ ਨਾਲ ਮੀਂਹ' } },
-  hi: { pick: 'अपनी तहसील चुनें', only: 'अभी सिर्फ़ गुरदासपुर ज़िले के लिए', max: 'अधिकतम', min: 'न्यूनतम', rain: ['बारिश नहीं', 'हल्की बारिश', 'मध्यम बारिश', 'भारी बारिश'], wind: 'हवा', upd: 'अपडेट', old: 'यह जानकारी पुरानी हो सकती है।', fail: 'अभी मौसम की जानकारी नहीं मिल सकी। कुछ देर बाद देखें।', sky: { sun: 'साफ़', cloud: 'बादल', fog: 'कोहरा', rain: 'बारिश', storm: 'गरज के साथ बारिश' } },
-  en: { pick: 'Choose your tehsil', only: 'For now, only Gurdaspur district', max: 'Highest', min: 'Lowest', rain: ['No rain', 'Light rain', 'Moderate rain', 'Heavy rain'], wind: 'Wind', upd: 'Updated at', old: 'This may be outdated.', fail: 'We could not get the weather just now. Please look again later.', sky: { sun: 'Clear', cloud: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Thunderstorm' } }
+  pa: { pick: 'ਆਪਣਾ ਜ਼ਿਲ੍ਹਾ ਜਾਂ ਤਹਿਸੀਲ ਚੁਣੋ', only: 'ਹਰ ਜ਼ਿਲ੍ਹੇ ਦਾ ਮੌਸਮ ਉਸ ਦੇ ਮੁੱਖ ਸ਼ਹਿਰ ਦਾ ਹੈ।', gdp: 'ਗੁਰਦਾਸਪੁਰ ਦੀਆਂ ਤਹਿਸੀਲਾਂ', oth: 'ਹੋਰ ਜ਼ਿਲ੍ਹੇ', max: 'ਵੱਧ ਤੋਂ ਵੱਧ', min: 'ਘੱਟ ਤੋਂ ਘੱਟ', rain: ['ਮੀਂਹ ਨਹੀਂ', 'ਹਲਕਾ ਮੀਂਹ', 'ਦਰਮਿਆਨਾ ਮੀਂਹ', 'ਭਾਰੀ ਮੀਂਹ'], wind: 'ਹਵਾ', upd: 'ਅੱਪਡੇਟ', old: 'ਇਹ ਜਾਣਕਾਰੀ ਪੁਰਾਣੀ ਹੋ ਸਕਦੀ ਹੈ।', fail: 'ਹੁਣ ਮੌਸਮ ਦੀ ਜਾਣਕਾਰੀ ਨਹੀਂ ਮਿਲ ਸਕੀ। ਕੁਝ ਦੇਰ ਬਾਅਦ ਦੇਖੋ।', sky: { sun: 'ਸਾਫ਼', cloud: 'ਬੱਦਲ', fog: 'ਧੁੰਦ', rain: 'ਮੀਂਹ', storm: 'ਗਰਜ ਨਾਲ ਮੀਂਹ' } },
+  hi: { pick: 'अपना ज़िला या तहसील चुनें', only: 'हर ज़िले का मौसम उसके मुख्य शहर का है।', gdp: 'गुरदासपुर की तहसीलें', oth: 'अन्य ज़िले', max: 'अधिकतम', min: 'न्यूनतम', rain: ['बारिश नहीं', 'हल्की बारिश', 'मध्यम बारिश', 'भारी बारिश'], wind: 'हवा', upd: 'अपडेट', old: 'यह जानकारी पुरानी हो सकती है।', fail: 'अभी मौसम की जानकारी नहीं मिल सकी। कुछ देर बाद देखें।', sky: { sun: 'साफ़', cloud: 'बादल', fog: 'कोहरा', rain: 'बारिश', storm: 'गरज के साथ बारिश' } },
+  en: { pick: 'Choose your district or tehsil', only: "Each district's forecast is for its main town.", gdp: 'Gurdaspur tehsils', oth: 'Other districts', max: 'Highest', min: 'Lowest', rain: ['No rain', 'Light rain', 'Moderate rain', 'Heavy rain'], wind: 'Wind', upd: 'Updated at', old: 'This may be outdated.', fail: 'We could not get the weather just now. Please look again later.', sky: { sun: 'Clear', cloud: 'Cloudy', fog: 'Fog', rain: 'Rain', storm: 'Thunderstorm' } }
 };
+const WX_GDP = ['gurdaspur', 'batala', 'dera-baba-nanak', 'dinanagar', 'kalanaur', 'fatehgarh-churian'];   // shown first, as tehsils
+const wxOf = d => ({ 'SAS Nagar (Mohali)': 'mohali', 'SBS Nagar': 'nawanshahr' })[d] || String(d || '').toLowerCase().replace(/ /g, '-');   // sign-up district -> place id
 const WXI = { sun: '☀️', cloud: '⛅', fog: '🌫️', rain: '🌧️', storm: '⛈️' };
 const wxKeep = k => { try { return JSON.parse(ls.get(k) || 'null'); } catch (e) { return null; } };
 let wxDraw = null;
@@ -366,24 +368,25 @@ function wxHtml(j) {
 async function weather() {
   const w = $('welcome'); if (w) w.remove();
   const m = bubble('bot', '<p class="ib-t"></p><select class="ib-d"></select><p class="ib-n wx-s"></p><div class="ib-x"></div><p class="ib-n wx-c" lang="en">Weather data: <a href="https://www.met.no/en" target="_blank" rel="noopener noreferrer">MET Norway</a> (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>). Translated and summarised by AmrKhet.</p>');
-  const sel = m.querySelector('select'), box = m.querySelector('.ib-x'); let places = wxKeep('amrkhet_wx_places'), id = ls.get('amrkhet_wx_tehsil') || '', state = '', turn = 0;
+  const sel = m.querySelector('select'), box = m.querySelector('.ib-x'); let places = wxKeep('amrkhet_wx_places2'), id = ls.get('amrkhet_wx_tehsil') || (user ? wxOf(user.district) : ''), state = '', turn = 0;
   if (!Array.isArray(places)) places = [];
   const draw = () => {
     const I = IN[lang], X = WX[lang]; m.querySelector('.ib-t').textContent = I.weather; m.querySelector('.wx-s').textContent = X.only; sel.setAttribute('aria-label', X.pick);
-    sel.innerHTML = '<option value="">' + esc(X.pick) + '</option>' + places.map(p => '<option value="' + esc(p.id) + '">' + esc(p[lang] || p.en) + '</option>').join(''); sel.value = id; if (sel.selectedIndex < 0) sel.value = '';
+    const opt = p => '<option value="' + esc(p.id) + '">' + esc(p[lang] || p.en) + '</option>', g = places.filter(p => WX_GDP.includes(p.id)), o = places.filter(p => !WX_GDP.includes(p.id)).sort((a, b) => String(a[lang] || a.en).localeCompare(String(b[lang] || b.en), lang));
+    sel.innerHTML = '<option value="">' + esc(X.pick) + '</option>' + (g.length && o.length ? '<optgroup label="' + esc(X.gdp) + '">' + g.map(opt).join('') + '</optgroup><optgroup label="' + esc(X.oth) + '">' + o.map(opt).join('') + '</optgroup>' : places.map(opt).join('')); sel.value = id; if (sel.selectedIndex < 0) sel.value = '';
     const got = id && wxKeep('amrkhet_wx_' + id), h = got ? wxHtml(got) : '';
     box.innerHTML = h || (state === 'fail' ? '<p>' + esc(X.fail) + '</p>' : state === 'load' ? '<p>' + esc(I.load) + '</p>' : '');
   };
   const load = async () => {
     const my = ++turn; if (!id) { state = ''; draw(); return; }
     state = 'load'; draw();
-    try { const j = await wxGet('?t=' + encodeURIComponent(id)); if (my !== turn) return; if (j.gone) { id = ''; ls.set('amrkhet_wx_tehsil', ''); ls.set('amrkhet_wx_places_at', '0'); state = 'fail'; } else { ls.set('amrkhet_wx_' + id, JSON.stringify({ days: j.days, fetched_at: j.fetched_at })); state = ''; if (!wxKeep('amrkhet_wx_' + id)) { box.innerHTML = wxHtml(j); return; } } } catch (e) { if (my !== turn) return; state = 'fail'; }
+    try { const j = await wxGet('?t=' + encodeURIComponent(id)); if (my !== turn) return; if (j.gone) { id = ''; ls.set('amrkhet_wx_tehsil', ''); ls.set('amrkhet_wx_places2_at', '0'); state = 'fail'; } else { ls.set('amrkhet_wx_' + id, JSON.stringify({ days: j.days, fetched_at: j.fetched_at })); state = ''; if (!wxKeep('amrkhet_wx_' + id)) { box.innerHTML = wxHtml(j); return; } } } catch (e) { if (my !== turn) return; state = 'fail'; }
     draw();
   };
   sel.onchange = () => { id = sel.value; ls.set('amrkhet_wx_tehsil', id); load(); };
   wxDraw = draw; state = places.length ? '' : 'load'; draw(); m.parentNode.scrollIntoView({ block: 'start' });
-  if (!places.length || !(Date.now() - Number(ls.get('amrkhet_wx_places_at')) < 86400000)) {
-    try { const j = await wxGet(''); if (Array.isArray(j.places)) { places = j.places; ls.set('amrkhet_wx_places', JSON.stringify(places)); ls.set('amrkhet_wx_places_at', String(Date.now())); if (id && !places.some(p => p.id === id)) { id = ''; ls.set('amrkhet_wx_tehsil', ''); } } } catch (e) { if (!places.length) { state = 'fail'; draw(); return; } }
+  if (!places.length || !(Date.now() - Number(ls.get('amrkhet_wx_places2_at')) < 86400000)) {
+    try { const j = await wxGet(''); if (Array.isArray(j.places)) { places = j.places; ls.set('amrkhet_wx_places2', JSON.stringify(places)); ls.set('amrkhet_wx_places2_at', String(Date.now())); if (id && !places.some(p => p.id === id)) { id = ''; ls.set('amrkhet_wx_tehsil', ''); } } } catch (e) { if (!places.length) { state = 'fail'; draw(); return; } }
   }
   await load();
 }
