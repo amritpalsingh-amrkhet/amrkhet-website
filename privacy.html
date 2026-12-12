@@ -2,17 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://bold-pine-391555.hostingersite.com; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <script>/* tidy address: /ask.html -> /ask */if(/^https?:$/.test(location.protocol)&&/\.html$/.test(location.pathname))history.replaceState(null,'',location.pathname.replace(/(index)?\.html$/,'')+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy Policy – ਅਮਰਖੇਤ AmrKhet</title>
 <meta name="description" content="Privacy policy for AmrKhet (ਅਮਰਖੇਤ), a farm advisory service at amrkhet.com for farmers in Punjab, India.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Noto+Sans+Gurmukhi:wght@500;700&display=swap">
+<style>@font-face{font-family:"Noto Sans";src:url(/noto-sans-latin-wght-normal.woff2) format("woff2-variations");font-weight:100 900;font-display:swap}@font-face{font-family:"Noto Sans Gurmukhi";src:url(/noto-sans-gurmukhi-wght-normal.woff) format("woff");font-weight:400 700;font-display:swap;unicode-range:U+0A00-0A7F,U+0964-0965,U+200C-200D,U+25CC}</style>
 <style>
 /* VOICE: formal, calm, plain-spoken policy a farmer or Meta reviewer can read in a few minutes
    IDEA: a well-set public notice pinned at the village panchayat board
    PICTURE: a small field-and-chat mark in the header band, nothing more
-   COLOUR and TYPE: white page, deep field green band, wheat-gold accent; Manrope + Noto Sans Gurmukhi
+   COLOUR and TYPE: white page, deep field green band, wheat-gold accent; Noto Sans + Noto Sans Gurmukhi (served from amrkhet.com)
    LAYOUT: one readable column, summary first, then numbered-free sections with clear headings */
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#0f1712);--ink:light-dark(#16201a,#e8efe9);--muted:light-dark(#4c5a51,#a8b6ad);
@@ -20,8 +21,8 @@
 --line:light-dark(#dfe6e1,#26342b);--soft:light-dark(#f3f7f2,#16221b)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Manrope,"Noto Sans Gurmukhi",system-ui,sans-serif;overflow-x:clip}
-.pa{font-family:"Noto Sans Gurmukhi",Manrope,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 "Noto Sans","Noto Sans Gurmukhi",system-ui,sans-serif;overflow-x:clip}
+.pa{font-family:"Noto Sans Gurmukhi","Noto Sans",sans-serif}
 header{background:var(--band);color:var(--bandink)}
 .hwrap{max-width:860px;margin:0 auto;padding:clamp(32px,5vw,64px) max(5vw,18px);display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:24px;align-items:center}
 h1{font-size:clamp(32px,5vw,46px);line-height:1.05;margin:0 0 10px;font-weight:800;text-wrap:balance}
